@@ -2,6 +2,7 @@ import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import UpdateProfileDialog from "@/components/dashboard/UpdateProfileDialog"
 import { auth } from "@/lib/auth"
 
 const getInitials = (name: string) =>
@@ -75,6 +76,17 @@ const ProfilePage = async () => {
 
           <Field label="District" value={user.district} />
           <Field label="Upazila" value={user.upazila} />
+        </div>
+
+        <div className="flex justify-end p-5 sm:p-6">
+          <UpdateProfileDialog
+            userId={user.id}
+            name={user.name}
+            email={user.email}
+            bloodGroup={user.bloodGroup}
+            district={user.district}
+            upazila={user.upazila}
+          />
         </div>
       </div>
     </div>
