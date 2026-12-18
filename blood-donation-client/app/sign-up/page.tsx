@@ -19,7 +19,7 @@ export default function SignUpPage() {
           <SignUpForm />
         </section>
 
-        <aside className="flex flex-col justify-center gap-6 bg-[#dc2626] p-6 text-white sm:p-10">
+        <aside className="flex flex-col justify-center gap-6 bg-[#ff1313] p-6 text-white sm:p-10">
           <h2 className="text-base font-bold tracking-wide uppercase sm:text-lg">
             Registered Customers
           </h2>
@@ -27,7 +27,7 @@ export default function SignUpPage() {
             If you have an account with us, log in using your email address.
           </p>
           <Link
-            href="/login"
+            href="/sign-in"
             className="inline-flex h-11 w-fit items-center justify-center border-2 border-white px-10 text-sm font-bold tracking-wider uppercase transition-colors hover:bg-white hover:text-[#dc2626] focus-visible:ring-3 focus-visible:ring-white/70 focus-visible:outline-none"
           >
             Login

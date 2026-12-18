@@ -269,7 +269,7 @@ const SignUpForm = () => {
         <Button
           type="submit"
           disabled={isSubmitting}
-          className="h-11 w-full bg-[#dc2626] px-12 tracking-wider text-white uppercase hover:bg-[#b91c1c] focus-visible:border-[#dc2626]/40 focus-visible:ring-[#dc2626]/30 sm:w-auto"
+          className="h-11 w-full bg-[#ff1313] px-12 tracking-wider text-white uppercase hover:bg-[#b91c1c] focus-visible:border-[#dc2626]/40 focus-visible:ring-[#dc2626]/30 sm:w-auto"
         >
           {isSubmitting && <Loader2 className="mr-2 size-4 animate-spin" />}
           {isSubmitting ? "Creating account..." : "Register"}
