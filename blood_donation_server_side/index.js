@@ -27,10 +27,60 @@ const connectedClient = await connectToMongoDB()
 const bloodDonationDB = await connectedClient.db("blood-donation")
 
 const userCollections = await bloodDonationDB.collection("user")
+const sessionCollections = await bloodDonationDB.collection("session")
+const donationRequestCollections = await bloodDonationDB.collection("donationRequest")
 
 app.get("/", (req , res)=>{
      res.send("the server is runnign or port 5000")
 })
+
+// validation =========================================================
+
+const validationToken = async ( req , res, next ) => {
+    const authHeader = req.headers.authorization 
+
+    if(!authHeader){
+        res.status(404).send({message : "Unauhorized"});
+        return
+    }
+
+    const token = authHeader.split(" ")[1];
+
+    if(!token){
+        res.status(404).send({message : "Unauhorized"});
+        return
+    }
+
+    const query = { token }
+
+    const session =await sessionCollections.findOne(query)
+
+    if(!session){
+        res.status(404).send({message : "Unauhorized"});
+        return
+    }
+
+    const userId = session.userId;
+
+    const userQuery = { _id : new ObjectId(userId)}
+
+    const user = await userCollections.findOne(userQuery);
+
+    if(!user){
+      res.status(401).send({ message : "Unauthorized" })
+    }
+
+    req.user = user;
+    next()
+}
+
+const verifyDonor = (req , res , next ) => {
+   if(req.user.status === "blocked"){
+     res.status(403).send({ message : "Forbidden" })
+   }
+
+   next()
+}
 
 //  users collection ==================================================
 
@@ -56,9 +106,22 @@ app.patch("/update-user/:userId", async(req , res)=>{
     res.status(201).send(updateResult)
 })
 
+// donation_request ==============================================
+
+app.post("/donationRequest",  validationToken , verifyDonor , async (req , res)=>{
+   
+    const body = req.body;
+
+    const result = await donationRequestCollections.insertOne(body);
+    
+    res.status(201).send({message : result })
+})
+
 app.listen(5000, ()=> {
     console.log("The Server Is Running On Port 5000")
 })
+
+
 
 
 // Taqi123
