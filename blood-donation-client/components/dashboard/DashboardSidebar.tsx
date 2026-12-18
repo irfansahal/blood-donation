@@ -115,7 +115,10 @@ const DashboardSidebar = () => {
     <Sidebar>
       <div className="flex h-full flex-col pt-16">
         <SidebarHeader className="px-3">
-          <div className="flex items-center gap-3 rounded-lg bg-[#dc2626] p-3 text-white">
+          <Link
+            href="/dashboard/profile"
+            className="flex items-center gap-3 rounded-lg bg-[#dc2626] p-3 text-white transition-colors hover:bg-[#b91c1c] focus-visible:ring-3 focus-visible:ring-[#dc2626]/40 focus-visible:outline-none"
+          >
             <Avatar size="lg">
               {user.image ? (
                 <AvatarImage src={user.image} alt={user.name} />
@@ -128,7 +131,7 @@ const DashboardSidebar = () => {
               <h1 className="truncate text-sm font-semibold">{user.name}</h1>
               <h3 className="truncate text-xs text-white/80">{user.email}</h3>
             </div>
-          </div>
+          </Link>
         </SidebarHeader>
 
         <SidebarContent>
