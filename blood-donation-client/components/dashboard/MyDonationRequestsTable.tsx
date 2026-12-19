@@ -14,6 +14,9 @@ import {
 } from "@/components/ui/table"
 import Link from "next/link"
 
+import { toast } from "@/components/ui/toast"
+import { statusLabel } from "@/lib/donation-request"
+
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000"
 
 type DonationRequest = {
@@ -37,17 +40,6 @@ const Status = [
   { id : "Canceled", name : "Canceled" }
 ]
 
-const statusLabel = (value?: string) => {
-  const status = (value ?? "").trim().toLowerCase()
-
-  if (status === "panding" || status === "pending") return "Pending"
-  if (status === "in progress" || status === "inprogress") return "In Progress"
-  if (status === "done") return "Done"
-  if (status === "canceled" || status === "cancelled") return "Canceled"
-
-  return value?.trim() || "—"
-}
-
 type MyDonationRequestsTableProps = {
   userEmail: string
 }
@@ -58,6 +50,7 @@ const MyDonationRequestsTable = ({
   const [requests, setRequests] = useState<DonationRequest[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
+  const [deletingId, setDeletingId] = useState<string | null>(null)
 
   useEffect(() => {
     fetch(`${API_URL}/my-donation-requiest/${encodeURIComponent(userEmail)}`)
@@ -73,6 +66,43 @@ const MyDonationRequestsTable = ({
       )
       .finally(() => setLoading(false))
   }, [userEmail])
+
+  const deleteHandler = async (requestId: string) => {
+    setDeletingId(requestId)
+
+    try {
+      const response = await fetch(`${API_URL}/deleteRequest/${requestId}`, {
+        method: "DELETE",
+      })
+
+      if (!response.ok) {
+        throw new Error("Could not delete the donation request.")
+      }
+
+      setRequests((current) =>
+        current.filter((request) => request._id !== requestId)
+      )
+
+      toast.add({
+        type: "success",
+        title: "Request deleted",
+        description: "The blood donation request has been deleted.",
+      })
+    } catch (error) {
+      console.error(error)
+
+      toast.add({
+        type: "error",
+        title: "Failed to delete request",
+        description:
+          error instanceof Error
+            ? error.message
+            : "Something went wrong. Please try again.",
+      })
+    } finally {
+      setDeletingId(null)
+    }
+  }
 
   return (
     <div className="overflow-hidden rounded-lg border border-border bg-background shadow-sm">
@@ -183,6 +213,8 @@ const MyDonationRequestsTable = ({
                           size="icon-sm"
                           aria-label="Delete donation request"
                           title="Delete"
+                          disabled={deletingId === request._id}
+                          onClick={() => deleteHandler(request._id)}
                           className="text-red-600 hover:bg-red-50 hover:text-red-700"
                         >
                           <Trash2Icon />

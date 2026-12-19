@@ -117,6 +117,26 @@ app.post("/donationRequest",  validationToken , verifyDonor , async (req , res)=
     res.status(201).send({message : result })
 })
 
+app.get("/three-requiest/:userEmail", async (req , res )=>{
+    const { userEmail } = req.params
+
+    try{
+        const query = { requesterEmail : userEmail }
+
+        const result = await donationRequestCollections.find(
+            query
+        )
+        .sort({ _id : -1})
+        .limit(3)
+        .toArray()
+        
+
+        res.status(200).send({message : "success" , myRequiest : result })
+    }catch(error){
+        console.error("Failed to load donation requests : " , error)
+        res.status(500).send({ message : "Failed to load donation requests" })
+    }
+})
 
 app.get("/my-donation-requiest/:userEmail", async (req , res )=>{
     const { userEmail } = req.params
@@ -136,7 +156,7 @@ app.get("/my-donation-requiest/:userEmail", async (req , res )=>{
     }
 })
 
-app.get("/donationRequestDetails/:requestId",validationToken,  async (req , res)=>{
+app.get("/donationRequestDetails/:requestId", async (req , res)=>{
    const { requestId } = req.params
 
    if(!ObjectId.isValid(requestId)){
@@ -156,6 +176,60 @@ app.get("/donationRequestDetails/:requestId",validationToken,  async (req , res)
       res.status(500).send({ message : "Failed to load donation request" })
    }
 })
+
+app.patch("/updateRequestDonation/:requestId", async (req , res)=>{
+     const { requestId } = req.params
+
+     if(!ObjectId.isValid(requestId)){
+        return res.status(400).send({ message : "Invalid request id" })
+     }
+
+     const { _id, ...updateDoc } = req.body;
+
+     if(Object.keys(updateDoc).length === 0){
+        return res.status(400).send({ message : "No fields to update" })
+     }
+
+     try{
+        const updateResult = await donationRequestCollections.updateOne(
+           { _id : new ObjectId(requestId) },
+           { $set : updateDoc }
+        );
+
+        if(updateResult.matchedCount === 0){
+           return res.status(404).send({ message : "Donation request not found" })
+        }
+
+        res.status(200).send({ message : "success", updateResult })
+     }catch(error){
+        console.error("Failed to update donation request : " , error)
+        res.status(500).send({ message : "Failed to update donation request" })
+     }
+})
+
+app.delete("/deleteRequest/:requestId", async (req , res)=>{
+     const { requestId } = req.params;
+     
+     if(!ObjectId.isValid(requestId)){
+        return res.status(400).send({message : "Invalid request id"})
+     }
+
+     try{
+        const deleteResult = await donationRequestCollections.deleteOne(
+           { _id : new ObjectId(requestId) }
+        );
+
+        if(deleteResult.deletedCount === 0){
+           return res.status(404).send({ message : "Donation request not found" })
+        }
+
+        res.status(200).send({message : "you delete the request successfully"})
+     }catch(error){
+        console.error("Failed to delete donation request : " , error)
+        res.status(500).send({ message : "Failed to delete donation request" })
+     }
+})
+
 
 // starting server ==================================================
 app.listen(5000, ()=> {
