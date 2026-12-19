@@ -12,6 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import Link from "next/link"
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000"
 
@@ -164,6 +165,7 @@ const MyDonationRequestsTable = ({
                     </TableCell>
                     <TableCell className="px-3 py-3">
                       <div className="flex items-center gap-1">
+                        <Link href={`/dashboard/editPage/${request._id}`}>
                         <Button
                           type="button"
                           variant="ghost"
@@ -174,6 +176,7 @@ const MyDonationRequestsTable = ({
                         >
                           <PencilIcon />
                         </Button>
+                        </Link>
                         <Button
                           type="button"
                           variant="ghost"
@@ -184,6 +187,7 @@ const MyDonationRequestsTable = ({
                         >
                           <Trash2Icon />
                         </Button>
+                        <Link href={`/dashboard/requestDetails/${request._id}`}>
                         <Button
                           type="button"
                           variant="ghost"
@@ -194,6 +198,7 @@ const MyDonationRequestsTable = ({
                         >
                           <EyeIcon />
                         </Button>
+                       </Link>
                       </div>
                     </TableCell>
                   </TableRow>

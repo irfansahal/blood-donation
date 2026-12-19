@@ -117,6 +117,7 @@ app.post("/donationRequest",  validationToken , verifyDonor , async (req , res)=
     res.status(201).send({message : result })
 })
 
+
 app.get("/my-donation-requiest/:userEmail", async (req , res )=>{
     const { userEmail } = req.params
 
@@ -135,6 +136,26 @@ app.get("/my-donation-requiest/:userEmail", async (req , res )=>{
     }
 })
 
+app.get("/donationRequestDetails/:requestId",validationToken,  async (req , res)=>{
+   const { requestId } = req.params
+
+   if(!ObjectId.isValid(requestId)){
+      return res.status(400).send({ message : "Invalid request id" })
+   }
+
+   try{
+      const result = await donationRequestCollections.findOne({_id : new ObjectId(requestId)});
+
+      if(!result){
+         return res.status(404).send({ message : "Donation request not found" })
+      }
+
+      res.status(200).send(result)
+   }catch(error){
+      console.error("Failed to load donation request : " , error)
+      res.status(500).send({ message : "Failed to load donation request" })
+   }
+})
 
 // starting server ==================================================
 app.listen(5000, ()=> {
