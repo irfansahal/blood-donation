@@ -2,6 +2,8 @@ export type DonationRequest = {
   _id: string
   requesterName?: string
   requesterEmail?: string
+  donorName?: string
+  donorEmail?: string
   recipientName?: string
   district?: string
   upazila?: string

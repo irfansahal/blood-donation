@@ -91,19 +91,32 @@ app.get("/users", async (req , res)=>{
 
 app.patch("/update-user/:userId", async(req , res)=>{
      const { userId } = req.params
-     
-    const updateDoc = req.body;
-    
-    const query = {
-        _id : new ObjectId(userId)
-    }
-   
-   const updateResult = await userCollections.updateOne(
-    query,
-    { $set : updateDoc }
-   );
 
-    res.status(201).send(updateResult)
+    if(!ObjectId.isValid(userId)){
+       return res.status(400).send({ message : "Invalid user id" })
+    }
+
+    const { _id, ...updateDoc } = req.body;
+
+    if(Object.keys(updateDoc).length === 0){
+       return res.status(400).send({ message : "No fields to update" })
+    }
+
+    try{
+       const updateResult = await userCollections.updateOne(
+          { _id : new ObjectId(userId) },
+          { $set : updateDoc }
+       );
+
+       if(updateResult.matchedCount === 0){
+          return res.status(404).send({ message : "User not found" })
+       }
+
+       res.status(200).send({ message : "success", updateResult })
+    }catch(error){
+       console.error("Failed to update user : " , error)
+       res.status(500).send({ message : "Failed to update user" })
+    }
 })
 
 // donation_request ==============================================
@@ -115,6 +128,20 @@ app.post("/donationRequest",  validationToken , verifyDonor , async (req , res)=
     const result = await donationRequestCollections.insertOne(body);
     
     res.status(201).send({message : result })
+})
+
+app.get("/allDonationRequests", async (req , res)=>{
+  try {
+     const result = await donationRequestCollections.find({})
+     .toArray();
+     
+     res.status(200).send({message : "success" , result })
+
+    } catch (error) {
+     console.error("Failed to fetch donation requests : ", error)
+     res.status(500).send({ message : "Failed to fetch data"})  
+  }
+   
 })
 
 app.get("/three-requiest/:userEmail", async (req , res )=>{
