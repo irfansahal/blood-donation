@@ -108,50 +108,50 @@ const AllDonationRequestsTable = ({
     }
   }
 
-  const deleteHandler = async (requestId: string) => {
-    setDeletingId(requestId)
+  // const deleteHandler = async (requestId: string) => {
+  //   setDeletingId(requestId)
 
-    try {
-      const response = await fetch(`${API_URL}/deleteRequest/${requestId}`, {
-        method: "DELETE",
-      })
+  //   try {
+  //     const response = await fetch(`${API_URL}/deleteRequest/${requestId}`, {
+  //       method: "DELETE",
+  //     })
 
-      if (!response.ok) {
-        const detail = (await response.json().catch(() => null)) as {
-          message?: string
-        } | null
+  //     if (!response.ok) {
+  //       const detail = (await response.json().catch(() => null)) as {
+  //         message?: string
+  //       } | null
 
-        throw new Error(
-          `Could not delete the donation request. Server responded with ${response.status}${
-            detail?.message ? `: ${detail.message}` : ""
-          }`
-        )
-      }
+  //       throw new Error(
+  //         `Could not delete the donation request. Server responded with ${response.status}${
+  //           detail?.message ? `: ${detail.message}` : ""
+  //         }`
+  //       )
+  //     }
 
-      setRequests((current) =>
-        current.filter((request) => request._id !== requestId)
-      )
+  //     setRequests((current) =>
+  //       current.filter((request) => request._id !== requestId)
+  //     )
 
-      toast.add({
-        type: "success",
-        title: "Request deleted",
-        description: "The blood donation request has been deleted.",
-      })
-    } catch (error) {
-      console.error(error)
+  //     toast.add({
+  //       type: "success",
+  //       title: "Request deleted",
+  //       description: "The blood donation request has been deleted.",
+  //     })
+  //   } catch (error) {
+  //     console.error(error)
 
-      toast.add({
-        type: "error",
-        title: "Failed to delete request",
-        description:
-          error instanceof Error
-            ? error.message
-            : "Something went wrong. Please try again.",
-      })
-    } finally {
-      setDeletingId(null)
-    }
-  }
+  //     toast.add({
+  //       type: "error",
+  //       title: "Failed to delete request",
+  //       description:
+  //         error instanceof Error
+  //           ? error.message
+  //           : "Something went wrong. Please try again.",
+  //     })
+  //   } finally {
+  //     setDeletingId(null)
+  //   }
+  // }
 
   return (
     <div className="overflow-hidden rounded-lg border border-border bg-background shadow-sm">
@@ -188,7 +188,7 @@ const AllDonationRequestsTable = ({
                 <TableHead className="px-3 font-bold">
                   Donor Information
                 </TableHead>
-                <TableHead className="px-3 font-bold">Actions</TableHead>
+                {/* <TableHead className="px-3 font-bold">Actions</TableHead> */}
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -263,7 +263,7 @@ const AllDonationRequestsTable = ({
                       ) : null}
                     </span>
                   </TableCell>
-                  <TableCell className="px-3 py-3">
+                  {/* <TableCell className="px-3 py-3">
                     <div className="flex items-center gap-1">
                       <Link href={`/dashboard/editPage/${request._id}`}>
                         <Button
@@ -302,7 +302,7 @@ const AllDonationRequestsTable = ({
                         </Button>
                       </Link>
                     </div>
-                  </TableCell>
+                  </TableCell> */}
                 </TableRow>
               ))}
             </TableBody>
