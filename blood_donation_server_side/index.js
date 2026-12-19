@@ -117,6 +117,26 @@ app.post("/donationRequest",  validationToken , verifyDonor , async (req , res)=
     res.status(201).send({message : result })
 })
 
+app.get("/my-donation-requiest/:userEmail", async (req , res )=>{
+    const { userEmail } = req.params
+
+    try{
+        const query = { requesterEmail : userEmail }
+
+        const result = await donationRequestCollections.find(
+            query
+        )
+        .toArray()
+
+        res.status(200).send({message : "success" , myRequiest : result })
+    }catch(error){
+        console.error("Failed to load donation requests : " , error)
+        res.status(500).send({ message : "Failed to load donation requests" })
+    }
+})
+
+
+// starting server ==================================================
 app.listen(5000, ()=> {
     console.log("The Server Is Running On Port 5000")
 })
