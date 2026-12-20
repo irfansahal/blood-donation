@@ -19,29 +19,48 @@ import { statusLabel, type DonationRequest } from "@/lib/donation-request"
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000"
 
-const DonationRequestsTable = () => {
+type DonationRequestsTableProps = {
+  query?: string
+}
+
+const DonationRequestsTable = ({ query = "" }: DonationRequestsTableProps) => {
   const router = useRouter()
   const { data: session, isPending } = authClient.useSession()
 
   const [requests, setRequests] = useState<DonationRequest[]>([])
-  const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
+  const [loadedQuery, setLoadedQuery] = useState<string | null>(null)
   const [deletingId, setDeletingId] = useState<string | null>(null)
 
+  const loading = loadedQuery !== query
+
   useEffect(() => {
-    fetch(`${API_URL}/allDonationRequests`)
+    let cancelled = false
+
+    fetch(`${API_URL}/allDonationRequests${query ? `?${query}` : ""}`)
       .then((response) => {
         if (!response.ok) throw new Error("Request failed")
         return response.json()
       })
-      .then((data) => setRequests(data.result))
-      .catch(() =>
+      .then((data) => {
+        if (cancelled) return
+        setRequests(data.result)
+        setError("")
+        setLoadedQuery(query)
+      })
+      .catch(() => {
+        if (cancelled) return
+        setRequests([])
         setError(
           "Could not load donation requests. Please make sure the server is running on port 5000."
         )
-      )
-      .finally(() => setLoading(false))
-  }, [])
+        setLoadedQuery(query)
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [query])
 
   const deleteHandler = async (requestId: string) => {
     setDeletingId(requestId)
@@ -113,7 +132,9 @@ const DonationRequestsTable = () => {
           <p className="py-10 text-center text-sm text-destructive">{error}</p>
         ) : requests.length === 0 ? (
           <p className="py-10 text-center text-sm text-muted-foreground">
-            No donation requests found.
+            {query
+              ? "No donation requests match your search."
+              : "No donation requests found."}
           </p>
         ) : (
           <Table>

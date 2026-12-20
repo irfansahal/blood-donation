@@ -136,7 +136,21 @@ app.post("/donationRequest",  validationToken , verifyDonor , async (req , res)=
 
 app.get("/allDonationRequests", async (req , res)=>{
   try {
-     const result = await donationRequestCollections.find({})
+     const query = {}
+
+     if(req.query.bloodGroup){
+        query.bloodGroup = req.query.bloodGroup
+     }
+
+     if(req.query.district){
+        query.district = req.query.district
+     }
+
+     if(req.query.upazila){
+        query.upazila = req.query.upazila
+     }
+
+     const result = await donationRequestCollections.find(query)
      .toArray();
      
      res.status(200).send({message : "success" , result })
