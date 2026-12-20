@@ -2,6 +2,7 @@ import "dotenv/config"
 import express from "express";
 import { MongoClient, ObjectId } from "mongodb"
 import cors from "cors"
+import Stripe from "stripe"
 
 
 const app = express();
@@ -29,6 +30,9 @@ const bloodDonationDB = await connectedClient.db("blood-donation")
 const userCollections = await bloodDonationDB.collection("user")
 const sessionCollections = await bloodDonationDB.collection("session")
 const donationRequestCollections = await bloodDonationDB.collection("donationRequest")
+const paymentCollections = await bloodDonationDB.collection("payment")
+
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY)
 
 app.get("/", (req , res)=>{
      res.send("the server is runnign or port 5000")
@@ -257,6 +261,95 @@ app.delete("/deleteRequest/:requestId", async (req , res)=>{
      }
 })
 
+// payment ==========================================================
+
+app.post("/payments/checkout-verify", async (req , res)=>{
+   const { session_id } = req.body;
+
+   if(!session_id){
+      return res.status(400).send({ message : "session_id is required" })
+   }
+
+   try{
+      const { 
+         status,
+         payment_intent,
+         payment_status,
+         metadata,
+         customer_email,
+         amount_total,
+      } = await stripe.checkout.sessions.retrieve(session_id)
+
+      if(status !== "complete" || payment_status !== "paid"){
+         return res.status(400).send({ message : "payment is not completed" })
+      }
+
+      const existingPyment = await paymentCollections.findOne({ session_id });
+
+      if(existingPyment){
+         return res.send({ status : false , message : 'you already contributed'})
+      }
+
+      const payment = {
+            session_id,
+            status,
+            amount_total : amount_total / 100,
+            customer_email,
+            payment_intent,
+            payment_date : new Date(),
+            payment_status,
+            userId : metadata?.userId,
+            userName : metadata?.userName,
+            userRole : metadata?.userRole
+      }
+     
+      const newPaymentResult = await paymentCollections.insertOne(payment)
+
+      res.status(201).send({message : "thank you, we got your payment", newPaymentResult})
+   }catch(error){
+      console.error("Failed to verify payment : ", error)
+      res.status(500).send({ message : "Failed to verify payment"})
+   }
+});
+
+app.get("/payments", async (req , res)=>{
+   try {
+       const result = await paymentCollections.find({}).toArray();
+       res.status(200).send({ message : "success", result})
+      
+    } catch (error) {
+       console.error("Failed to load donation requests : ", error) 
+       res.status(500).send({ message : "Failed to load donation requests"})
+      }
+})
+
+// overvew for admin =================================================
+
+app.get("/admin-overview", async (req , res)=>{
+  
+    try{
+      const totalUsers = await userCollections.countDocuments()
+      const totalDonationRequests = await donationRequestCollections.countDocuments()
+      const totalPayments = await paymentCollections.countDocuments()
+
+      const amountResult = await paymentCollections.aggregate([
+         { $group : { _id : null , totalAmount : { $sum : "$amount_total" } } }
+      ]).toArray()
+
+      const totalFunding = amountResult[0]?.totalAmount ?? 0
+
+      res.status(200).send({
+         message : "success",
+         totalUsers,
+         totalDonationRequests,
+         totalPayments,
+         totalFunding
+      })
+   }catch(error){
+      console.error("Failed to load admin overview : ", error)
+      res.status(500).send({ message : "Failed to load admin overview"})
+   }
+})
 
 // starting server ==================================================
 app.listen(5000, ()=> {

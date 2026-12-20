@@ -1,6 +1,7 @@
 import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 
+import OverviewStats from "@/components/dashboard/OverviewStats"
 import { auth } from "@/lib/auth"
 
 async function VolunteerPage() {
@@ -26,6 +27,8 @@ async function VolunteerPage() {
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground sm:text-base">
         Thank you for volunteering. Every drop you help with saves a life.
       </p>
+
+      <OverviewStats />
     </div>
   )
 }
