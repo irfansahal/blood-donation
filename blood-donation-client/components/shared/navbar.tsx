@@ -87,7 +87,7 @@ const Navbar = () => {
               Dashboard
             </Link>
             <Link
-              href="/funding"
+              href="/fundingLists"
               className={cn(
                 buttonVariants({ variant: "outline", size: "lg" }),
                  "h-9 border-[#dc2626]/40 px-3 text-[#dc2626] hover:bg-[#fdeaea] hover:text-[#b91c1c] focus-visible:border-[#dc2626]/40 focus-visible:ring-[#dc2626]/30 sm:px-4"
@@ -103,7 +103,7 @@ const Navbar = () => {
           aria-label="Actions"
           className="flex flex-1 items-center justify-end gap-1 sm:gap-3"
         >
-          <Link href="/donation-requests" className={linkClasses}>
+          <Link href="/all-donation-request" className={linkClasses}>
             Donation Requests
           </Link>
 
