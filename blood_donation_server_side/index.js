@@ -208,6 +208,61 @@ app.get("/donationRequestDetails/:requestId", async (req , res)=>{
    }
 })
 
+app.patch("/providingBlood/:requesDonationId",  async (req , res) => {
+   
+   const { requesDonationId } = req.params;
+   
+   if(!ObjectId.isValid(requesDonationId)){
+      return res.status(400).send({ message : "Invalid request id" })
+   }
+
+   const { _id, ...updateDoc } = req.body
+   const { donorEmail } = req.body
+
+   if(!donorEmail){
+      return res.status(400).send({ message : "donorEmail is required" })
+   }
+
+   if(Object.keys(updateDoc).length === 0){
+      return res.status(400).send({ message : "No fields to update" })
+   }
+
+   const query = { _id : new ObjectId(requesDonationId)}
+
+   try {
+      const request = await donationRequestCollections.findOne(query)
+
+      if(!request){
+         return res.status(404).send({ message : "Donation request not found" })
+      }
+
+      // 1. has the current user already applied for this request?
+      if(request.donorEmail === donorEmail){
+         return res.status(400).send({ message : "You already applied for this donation request" })
+      }
+
+      // 2. is the donation still pending?
+      const status = String(request.status ?? "").trim().toLowerCase()
+      const isPending = status === "pending" || status === "panding"
+
+      if(!isPending){
+         return res.status(400).send({ message : "The donation is not pending, this request can not be applied" })
+      }
+
+      const updateResult = await donationRequestCollections.updateOne(
+         query,
+         { $set : updateDoc}
+      )
+      
+      res.status(200).send({message : "success" , updateResult})
+    
+   } catch (error) {
+      console.error("Failed to update donation request : ",error)
+      res.status(500).send({ message : "Failed to update donation request"})
+   }
+
+})
+
 app.patch("/updateRequestDonation/:requestId", async (req , res)=>{
      const { requestId } = req.params
 

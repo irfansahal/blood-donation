@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation"
+import DonateApplicationButton from "@/components/dashboard/DonateApplicationButton"
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000"
 
@@ -67,27 +68,33 @@ const RequestDetailsPage = async ({
   const request: DonationRequest = await response.json()
 
   return (
-    <div className="mx-auto w-full max-w-3xl overflow-hidden rounded-lg border border-border bg-background shadow-sm">
-      <div className="bg-[#dc2626] px-4 py-4 sm:px-6">
-        <h1 className="text-base font-bold text-white sm:text-lg">
-          Donation Request Details
-        </h1>
+    <>
+      <div className="mx-auto w-full max-w-3xl overflow-hidden rounded-lg border border-border bg-background shadow-sm">
+        <div className="bg-[#dc2626] px-4 py-4 sm:px-6">
+          <h1 className="text-base font-bold text-white sm:text-lg">
+            Donation Request Details
+          </h1>
+        </div>
+
+        <dl className="divide-y divide-border px-4 sm:px-6">
+          {details(request).map(({ label, value }) => (
+            <div
+              key={label}
+              className="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+            >
+              <dt className="text-sm text-muted-foreground">{label}</dt>
+              <dd className="text-sm font-medium sm:text-right">
+                {value?.trim() ? value : "—"}
+              </dd>
+            </div>
+          ))}
+        </dl>
       </div>
 
-      <dl className="divide-y divide-border px-4 sm:px-6">
-        {details(request).map(({ label, value }) => (
-          <div
-            key={label}
-            className="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
-          >
-            <dt className="text-sm text-muted-foreground">{label}</dt>
-            <dd className="text-sm font-medium sm:text-right">
-              {value?.trim() ? value : "—"}
-            </dd>
-          </div>
-        ))}
-      </dl>
-    </div>
+      <div className="mx-auto mt-3 w-full max-w-3xl">
+        <DonateApplicationButton requestId={requestId} />
+      </div>
+    </>
   )
 }
 

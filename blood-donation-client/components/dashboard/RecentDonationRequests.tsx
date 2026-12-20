@@ -7,6 +7,7 @@ import { cn } from "cn"
 import { Button } from "@/components/ui/button"
 import { toast } from "@/components/ui/toast"
 import { statusLabel, type DonationRequest } from "@/lib/donation-request"
+import Link from "next/link"
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000"
 
@@ -138,6 +139,7 @@ const RecentDonationRequests = ({
             </dl>
 
             <div className="mt-5 flex items-center gap-1 border-t border-border pt-4">
+              <Link href={`/dashboard/editPage/${request._id}`}>
               <Button
                 type="button"
                 variant="ghost"
@@ -147,6 +149,7 @@ const RecentDonationRequests = ({
                 <PencilIcon />
                 Edit
               </Button>
+              </Link>
               <Button
                 type="button"
                 variant="ghost"
@@ -158,6 +161,7 @@ const RecentDonationRequests = ({
                 <Trash2Icon />
                 {deletingId === request._id ? "Deleting..." : "Delete"}
               </Button>
+              <Link href={`/dashboard/requestDetails/${request._id}`}>
               <Button
                 type="button"
                 variant="ghost"
@@ -167,6 +171,7 @@ const RecentDonationRequests = ({
                 <EyeIcon />
                 View
               </Button>
+              </Link>
             </div>
           </div>
         )

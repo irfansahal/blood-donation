@@ -1,8 +1,8 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { useRouter } from "next/navigation"
 import { EyeIcon, PencilIcon, Trash2Icon } from "lucide-react"
-import Link from "next/link"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -14,11 +14,15 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { toast } from "@/components/ui/toast"
+import { authClient } from "@/lib/auth-client"
 import { statusLabel, type DonationRequest } from "@/lib/donation-request"
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000"
 
 const DonationRequestsTable = () => {
+  const router = useRouter()
+  const { data: session, isPending } = authClient.useSession()
+
   const [requests, setRequests] = useState<DonationRequest[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
@@ -76,6 +80,22 @@ const DonationRequestsTable = () => {
     }
   }
 
+  const viewDetailsHandler = (requestId: string) => {
+    if (isPending) return
+
+    if (!session) {
+      toast.add({
+        type: "error",
+        title: "Sign in required",
+        description: "Please sign in to view donation request details.",
+      })
+      router.push("/sign-in")
+      return
+    }
+
+    router.push(`/dashboard/requestDetails/${requestId}`)
+  }
+
   return (
     <div className="overflow-hidden rounded-lg border border-border bg-background shadow-sm">
       <div className="bg-[#dc2626] px-4 py-4 sm:px-6">
@@ -111,7 +131,7 @@ const DonationRequestsTable = () => {
                 <TableHead className="px-3 font-bold">
                   Donor Information
                 </TableHead>
-                <TableHead className="px-3 font-bold">Actions</TableHead>
+                {/* <TableHead className="px-3 font-bold">Actions</TableHead> */}
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -158,7 +178,7 @@ const DonationRequestsTable = () => {
                     </TableCell>
                     <TableCell className="px-3 py-3">
                       <div className="flex items-center gap-1">
-                        <Link href={`/dashboard/editPage/${request._id}`}>
+                        {/* <Link href={`/dashboard/editPage/${request._id}`}>
                           <Button
                             type="button"
                             variant="ghost"
@@ -181,19 +201,19 @@ const DonationRequestsTable = () => {
                           className="text-red-600 hover:bg-red-50 hover:text-red-700"
                         >
                           <Trash2Icon />
+                        </Button> */}
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon-sm"
+                          aria-label="View donation request"
+                          title="View"
+                          disabled={isPending}
+                          onClick={() => viewDetailsHandler(request._id)}
+                          className="text-sky-600 hover:bg-sky-50 hover:text-sky-700"
+                        >
+                          <EyeIcon />
                         </Button>
-                        <Link href={`/dashboard/requestDetails/${request._id}`}>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon-sm"
-                            aria-label="View donation request"
-                            title="View"
-                            className="text-sky-600 hover:bg-sky-50 hover:text-sky-700"
-                          >
-                            <EyeIcon />
-                          </Button>
-                        </Link>
                       </div>
                     </TableCell>
                   </TableRow>

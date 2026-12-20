@@ -60,7 +60,9 @@ const CreateDonationRequestForm = () => {
       donationDate: String(formData.get("donation-date") ?? ""),
       donationTime: String(formData.get("donation-time") ?? ""),
       requestMessage: String(formData.get("request-message") ?? ""),
-      status : "pending"
+      status : "pending",
+      donorName: "",
+      donorEmail: ""
     }
 
     console.log(requestData)
