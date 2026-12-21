@@ -123,6 +123,33 @@ app.patch("/update-user/:userId", async(req , res)=>{
     }
 })
 
+app.get("/all-doners", async(req , res)=>{
+   const query = { role : "donor"}
+
+   if(req.query.bloodGroup){
+      query.bloodGroup = req.query.bloodGroup
+   }
+
+   if(req.query.district){
+      query.district = req.query.district
+   }
+
+   if(req.query.upazila){
+      query.upazila = req.query.upazila
+   }
+
+   try {
+      const result = await userCollections.find(
+      query
+      ).toArray();
+      res.status(200).send({message : 'success', result})
+   } catch (error) {
+      console.error("Failed to fetch data : ", error);
+      res.status(500).send({message : "Failed to fetch data"})      
+   }
+
+})
+
 // donation_request ==============================================
 
 app.post("/donationRequest",  validationToken , verifyDonor , async (req , res)=>{
@@ -153,13 +180,27 @@ app.get("/allDonationRequests", async (req , res)=>{
      const result = await donationRequestCollections.find(query)
      .toArray();
      
-     res.status(200).send({message : "success" , result })
+     res.status(200).send({message : "success" , result , totalRequest : result.length })
 
     } catch (error) {
      console.error("Failed to fetch donation requests : ", error)
      res.status(500).send({ message : "Failed to fetch data"})  
   }
    
+})
+
+app.get("/three-latest-request", async(req , res)=>{
+ try {
+   const latestRequests = await donationRequestCollections.find({})
+   .limit(3)
+   .sort({ _id : -1 })
+   .toArray()
+   res.status(200).send({message : "success", latestRequests})
+
+ } catch (error) {
+   console.error("Failed to fetch :", error)
+   res.status(500).send({message : "Failed to fetch "}) 
+}
 })
 
 app.get("/three-requiest/:userEmail", async (req , res )=>{
@@ -189,12 +230,20 @@ app.get("/my-donation-requiest/:userEmail", async (req , res )=>{
     try{
         const query = { requesterEmail : userEmail }
 
+        const limit = Math.max(parseInt(req.query.limit) || 5, 1)
+        const skip = Math.max(parseInt(req.query.skip) || 0, 0)
+
+        const totalRequest = await donationRequestCollections.countDocuments(query)
+
         const result = await donationRequestCollections.find(
             query
         )
+        .sort({ _id : -1})
+        .skip(skip)
+        .limit(limit)
         .toArray()
 
-        res.status(200).send({message : "success" , myRequiest : result })
+        res.status(200).send({message : "success" , myRequiest : result , totalRequest })
     }catch(error){
         console.error("Failed to load donation requests : " , error)
         res.status(500).send({ message : "Failed to load donation requests" })

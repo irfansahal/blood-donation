@@ -29,10 +29,12 @@ const getDetailRows = (request: DonationRequest) => [
 
 type RecentDonationRequestsProps = {
   requests: DonationRequest[]
+  showActions?: boolean
 }
 
 const RecentDonationRequests = ({
   requests: initialRequests,
+  showActions = true,
 }: RecentDonationRequestsProps) => {
   const [requests, setRequests] = useState(initialRequests)
   const [deletingId, setDeletingId] = useState<string | null>(null)
@@ -138,41 +140,43 @@ const RecentDonationRequests = ({
               </div>
             </dl>
 
-            <div className="mt-5 flex items-center gap-1 border-t border-border pt-4">
-              <Link href={`/dashboard/editPage/${request._id}`}>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="text-amber-600 hover:bg-amber-50 hover:text-amber-700"
-              >
-                <PencilIcon />
-                Edit
-              </Button>
-              </Link>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                disabled={deletingId === request._id}
-                onClick={() => deleteHandler(request._id)}
-                className="text-red-600 hover:bg-red-50 hover:text-red-700"
-              >
-                <Trash2Icon />
-                {deletingId === request._id ? "Deleting..." : "Delete"}
-              </Button>
-              <Link href={`/dashboard/requestDetails/${request._id}`}>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="text-sky-600 hover:bg-sky-50 hover:text-sky-700"
-              >
-                <EyeIcon />
-                View
-              </Button>
-              </Link>
-            </div>
+            {showActions ? (
+              <div className="mt-5 flex items-center gap-1 border-t border-border pt-4">
+                <Link href={`/dashboard/editPage/${request._id}`}>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="text-amber-600 hover:bg-amber-50 hover:text-amber-700"
+                  >
+                    <PencilIcon />
+                    Edit
+                  </Button>
+                </Link>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  disabled={deletingId === request._id}
+                  onClick={() => deleteHandler(request._id)}
+                  className="text-red-600 hover:bg-red-50 hover:text-red-700"
+                >
+                  <Trash2Icon />
+                  {deletingId === request._id ? "Deleting..." : "Delete"}
+                </Button>
+                <Link href={`/dashboard/requestDetails/${request._id}`}>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="text-sky-600 hover:bg-sky-50 hover:text-sky-700"
+                  >
+                    <EyeIcon />
+                    View
+                  </Button>
+                </Link>
+              </div>
+            ) : null}
           </div>
         )
       })}

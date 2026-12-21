@@ -18,12 +18,21 @@ const HeroSection = () => {
                     <p className=" text-[#fa0a0a]">
                         Connect with blood doners worldwide through our AI-powered platform. Every donation saves up to 3 lives 
                     </p>
-                    <Link
-                        href="/browse-tuitions"
-                        className="rounded-md border-2 border-white bg-[#fc0b0b] px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#fc0b0b]"
+                    <div className="flex gap-3">
+<Link
+                        href="/sign-up"
+                        className="rounded-md border-2  bg-[#fc0b0b] px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#fc0b0b]"
                     >
-                        Browse Tuitions
+                        Join as a donor
                     </Link>
+
+                    <Link
+                        href="/searchDoners"
+                        className="rounded-md border-2  border-[#fc0b0b] text-red-600 px-6 py-3 text-sm font-semibold  shadow-sm "
+                    >
+                        Search Donors
+                    </Link>
+                    </div>
                 </div>
 
                 {/* Right part: image */}
