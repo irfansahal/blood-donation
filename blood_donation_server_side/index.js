@@ -3,6 +3,7 @@ import express from "express";
 import { MongoClient, ObjectId } from "mongodb"
 import cors from "cors"
 import Stripe from "stripe"
+import { GoogleGenAI } from "@google/genai";
 
 
 const app = express();
@@ -37,6 +38,8 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY)
 app.get("/", (req , res)=>{
      res.send("the server is runnign or port 5000")
 })
+
+const ai = new GoogleGenAI({ apiKey : process.env.GEMINI_API_KEY })
 
 // validation =========================================================
 
@@ -466,6 +469,39 @@ app.get("/admin-overview", async (req , res)=>{
    }catch(error){
       console.error("Failed to load admin overview : ", error)
       res.status(500).send({ message : "Failed to load admin overview"})
+   }
+})
+
+//  AI chetbot ========================================================
+
+app.get("/chet-boat", async (req , res)=>{
+   
+   const interaction = await ai.interactions.create({
+      model : process.env.GEMINI_AI_MODEL,
+      input : "Explain in one line: How tomato become red",
+   });
+      
+   console.log(interaction.output_text);
+    
+   res.send({
+     message: interaction.output_text
+   })
+})
+
+app.get("/stream", async(req , res)=>{
+   
+   const streams = await ai.interactions.create({
+      model : process.env.GEMINI_AI_MODEL,
+      input : "Explain in one line: How tomato become red",
+      stream : true
+   });
+
+   for await ( const event of streams ){
+      // res.send({
+      //    message : event
+      // })
+      console.log(event);
+      
    }
 })
 
