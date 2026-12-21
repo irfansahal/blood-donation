@@ -1,9 +1,19 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { useRouter } from "next/navigation"
 import { EyeIcon, PencilIcon, Trash2Icon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import {
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination"
 import {
   Table,
   TableBody,
@@ -18,6 +28,8 @@ import { toast } from "@/components/ui/toast"
 import { statusLabel } from "@/lib/donation-request"
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000"
+
+const PAGE_SIZE = 5
 
 type DonationRequest = {
   _id: string
@@ -42,30 +54,83 @@ const Status = [
 
 type MyDonationRequestsTableProps = {
   userEmail: string
+  page: number
+}
+
+const getPageItems = (current: number, total: number) => {
+  const items: (number | "ellipsis")[] = []
+
+  for (let pageNumber = 1; pageNumber <= total; pageNumber++) {
+    const isFirst = pageNumber === 1
+    const isLast = pageNumber === total
+    const isCurrent = Math.abs(pageNumber - current) <= 1
+
+    if (isFirst || isLast || isCurrent) {
+      items.push(pageNumber)
+    } else if (items[items.length - 1] !== "ellipsis") {
+      items.push("ellipsis")
+    }
+  }
+
+  return items
 }
 
 const MyDonationRequestsTable = ({
   userEmail,
+  page,
 }: MyDonationRequestsTableProps) => {
+  const router = useRouter()
   const [requests, setRequests] = useState<DonationRequest[]>([])
-  const [loading, setLoading] = useState(true)
+  const [totalRequests, setTotalRequests] = useState(0)
+  const [loadedSkip, setLoadedSkip] = useState<number | null>(null)
   const [error, setError] = useState("")
   const [deletingId, setDeletingId] = useState<string | null>(null)
 
+  const skip = (page - 1) * PAGE_SIZE
+  const loading = loadedSkip !== skip
+  const totalPages = Math.max(Math.ceil(totalRequests / PAGE_SIZE), 1)
+  const pageItems = getPageItems(page, totalPages)
+
   useEffect(() => {
-    fetch(`${API_URL}/my-donation-requiest/${encodeURIComponent(userEmail)}`)
+    let cancelled = false
+
+    fetch(
+      `${API_URL}/my-donation-requiest/${encodeURIComponent(
+        userEmail
+      )}?limit=${PAGE_SIZE}&skip=${skip}`
+    )
       .then((response) => {
         if (!response.ok) throw new Error("Request failed")
         return response.json()
       })
-      .then((data) => setRequests(data.myRequiest))
-      .catch(() =>
+      .then((data) => {
+        if (cancelled) return
+        setRequests(data.myRequiest)
+        setTotalRequests(data.totalRequest)
+        setError("")
+      })
+      .catch(() => {
+        if (cancelled) return
+        setRequests([])
+        setTotalRequests(0)
         setError(
           "Could not load your donation requests. Please make sure the server is running on port 5000."
         )
-      )
-      .finally(() => setLoading(false))
-  }, [userEmail])
+      })
+      .finally(() => {
+        if (!cancelled) setLoadedSkip(skip)
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [userEmail, skip])
+
+  const goToPage = (targetPage: number) => {
+    if (targetPage < 1 || targetPage > totalPages || targetPage === page) return
+
+    router.push(`/dashboard/donor/my-donation-requests?page=${targetPage}`)
+  }
 
   const deleteHandler = async (requestId: string) => {
     setDeletingId(requestId)
@@ -79,9 +144,14 @@ const MyDonationRequestsTable = ({
         throw new Error("Could not delete the donation request.")
       }
 
-      setRequests((current) =>
-        current.filter((request) => request._id !== requestId)
-      )
+      if (requests.length === 1 && page > 1) {
+        router.push(`/dashboard/donor/my-donation-requests?page=${page - 1}`)
+      } else {
+        setRequests((current) =>
+          current.filter((request) => request._id !== requestId)
+        )
+        setTotalRequests((current) => Math.max(current - 1, 0))
+      }
 
       toast.add({
         type: "success",
@@ -152,7 +222,7 @@ const MyDonationRequestsTable = ({
                 return (
                   <TableRow key={request._id} className="even:bg-muted/50">
                     <TableCell className="px-3 py-3 text-muted-foreground">
-                      {index + 1}
+                      {skip + index + 1}
                     </TableCell>
                     <TableCell className="px-3 py-3 font-medium">
                       {request.recipientName || "—"}
@@ -239,6 +309,64 @@ const MyDonationRequestsTable = ({
             </TableBody>
           </Table>
         )}
+
+        {!loading && !error && totalPages > 1 ? (
+          <nav
+            aria-label="Donation request pagination"
+            className="mt-6 flex justify-center border-t border-border pt-4"
+          >
+            <Pagination>
+              <PaginationContent>
+                <PaginationItem>
+                  <PaginationPrevious
+                    href={`?page=${page - 1}`}
+                    aria-disabled={page === 1}
+                    className={page === 1 ? "pointer-events-none opacity-50" : ""}
+                    onClick={(event) => {
+                      event.preventDefault()
+                      goToPage(page - 1)
+                    }}
+                  />
+                </PaginationItem>
+
+                {pageItems.map((item, index) =>
+                  item === "ellipsis" ? (
+                    <PaginationItem key={`ellipsis-${index}`}>
+                      <PaginationEllipsis />
+                    </PaginationItem>
+                  ) : (
+                    <PaginationItem key={item}>
+                      <PaginationLink
+                        href={`?page=${item}`}
+                        isActive={item === page}
+                        onClick={(event) => {
+                          event.preventDefault()
+                          goToPage(item)
+                        }}
+                      >
+                        {item}
+                      </PaginationLink>
+                    </PaginationItem>
+                  )
+                )}
+
+                <PaginationItem>
+                  <PaginationNext
+                    href={`?page=${page + 1}`}
+                    aria-disabled={page === totalPages}
+                    className={
+                      page === totalPages ? "pointer-events-none opacity-50" : ""
+                    }
+                    onClick={(event) => {
+                      event.preventDefault()
+                      goToPage(page + 1)
+                    }}
+                  />
+                </PaginationItem>
+              </PaginationContent>
+            </Pagination>
+          </nav>
+        ) : null}
       </div>
     </div>
   )

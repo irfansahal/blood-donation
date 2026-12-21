@@ -17,6 +17,17 @@ import { toast } from "@/components/ui/toast"
 import { authClient } from "@/lib/auth-client"
 import { statusLabel, type DonationRequest } from "@/lib/donation-request"
 
+
+import {
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination"
+
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000"
 
 type DonationRequestsTableProps = {
@@ -31,6 +42,8 @@ const DonationRequestsTable = ({ query = "" }: DonationRequestsTableProps) => {
   const [error, setError] = useState("")
   const [loadedQuery, setLoadedQuery] = useState<string | null>(null)
   const [deletingId, setDeletingId] = useState<string | null>(null)
+  const [ totalRequests , setTotalRequests ] = useState<number|null>(null)
+
 
   const loading = loadedQuery !== query
 
@@ -44,6 +57,8 @@ const DonationRequestsTable = ({ query = "" }: DonationRequestsTableProps) => {
       })
       .then((data) => {
         if (cancelled) return
+        console.log(data.result, data.totalRequest);
+        setTotalRequests(data.totalRequest)
         setRequests(data.result)
         setError("")
         setLoadedQuery(query)
@@ -115,8 +130,24 @@ const DonationRequestsTable = ({ query = "" }: DonationRequestsTableProps) => {
     router.push(`/dashboard/requestDetails/${requestId}`)
   }
 
+//  pagination
+ 
+ const pages = Array.from({length : Math.ceil((totalRequests ?? 0) / 2) || 0 }, (_, index)=> index + 1)
+
+ console.log("array",pages,  );
+ 
+ const getCurrentPage = (page:number) => {
+     if(page < 1 ){
+       return 
+     }
+     router.push(`/all-donation-request?page=${page}`)
+ }
+
+
+
   return (
-    <div className="overflow-hidden rounded-lg border border-border bg-background shadow-sm">
+    <div>
+      <div className="overflow-hidden rounded-lg border border-border bg-background shadow-sm">
       <div className="bg-[#dc2626] px-4 py-4 sm:px-6">
         <h2 className="text-base font-bold text-white sm:text-lg">
           All Donation Requests
@@ -244,7 +275,40 @@ const DonationRequestsTable = ({ query = "" }: DonationRequestsTableProps) => {
           </Table>
         )}
       </div>
+
     </div>
+    <div className="pt-4">
+      <Pagination>
+  <PaginationContent>
+    <PaginationItem>
+      <PaginationPrevious href="#" />
+    </PaginationItem>
+     {pages.map((page , index)=>{
+       return(
+        <PaginationItem key={index}>
+      <PaginationLink  onClick={()=>getCurrentPage(page)}>{page}</PaginationLink>
+    </PaginationItem>
+       )
+     })}
+    {/* <PaginationItem>
+      <PaginationLink href="#" isActive>
+        2
+      </PaginationLink>
+    </PaginationItem> */}
+    {/* <PaginationItem>
+      <PaginationLink href="#">3</PaginationLink>
+    </PaginationItem> */}
+    <PaginationItem>
+      <PaginationEllipsis />
+    </PaginationItem>
+    <PaginationItem>
+      <PaginationNext href="#" />
+    </PaginationItem>
+  </PaginationContent>
+</Pagination>
+    </div>
+    </div>
+
   )
 }
 
