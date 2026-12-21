@@ -488,8 +488,27 @@ app.get("/chet-boat", async (req , res)=>{
    })
 })
 
+app.post("/chat", async (req , res)=>{
+   const { text } = req.body
+
+   if(!text || !text.trim()){
+      return res.status(400).send({ message : "text is required" })
+   }
+
+   try {
+      const interaction = await ai.interactions.create({
+         model : process.env.GEMINI_AI_MODEL,
+         input : text.trim(),
+      });
+      console.log(interaction.output_text);
+      res.status(200).send({ message : interaction.output_text })
+   } catch (error) {
+      console.error("Failed to get chat response : ", error)
+      res.status(500).send({ message : "Failed to get chat response" })
+   }
+})
+
 app.get("/stream", async(req , res)=>{
-   
    const streams = await ai.interactions.create({
       model : process.env.GEMINI_AI_MODEL,
       input : "Explain in one line: How tomato become red",
