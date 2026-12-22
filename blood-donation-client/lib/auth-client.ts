@@ -24,7 +24,7 @@ const additionalUserFieldsPlugin = {
 } as const satisfies BetterAuthClientPlugin
 
 export const authClient = createAuthClient({
-  /** The base URL of the server (optional if you're using the same domain) */
-  baseURL: "http://localhost:3000",
+  /** Auth routes are served by this same Next.js app (app/api/auth),
+   *  so omitting baseURL makes requests stay on the current origin. */
   plugins: [additionalUserFieldsPlugin],
 })

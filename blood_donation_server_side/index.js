@@ -3,16 +3,20 @@ import express from "express";
 import { MongoClient, ObjectId } from "mongodb"
 import cors from "cors"
 import Stripe from "stripe"
+import { readFileSync } from "node:fs"
 import { GoogleGenAI } from "@google/genai";
 
+const port = process.env.prot || 5000
 
 const app = express();
 
 app.use(express.json())
-app.use(cors())
+app.use(cors({
+  origin: 'https://blood-donation-server-plum.vercel.app', // Replace with your frontend URL
+  credentials: true
+}))
 
-
-const client = new MongoClient("mongodb+srv://blood-donation:Taqi123@cluster0.nphrpiz.mongodb.net/")
+const client = new MongoClient(`mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASSWORD}@cluster0.nphrpiz.mongodb.net/`)
 
 export async function connectToMongoDB(){
     try{
@@ -474,6 +478,29 @@ app.get("/admin-overview", async (req , res)=>{
 
 //  AI chetbot ========================================================
 
+const faqData = JSON.parse(
+   readFileSync(new URL("./blood_donation_faq.json", import.meta.url), "utf8")
+)
+
+const faqKnowledge = faqData.faqs
+   .map((faq) => `Q: ${faq.question}\nA: ${faq.answer}`)
+   .join("\n\n")
+
+const chatSystemInstruction = `You are the chatbot of a blood donation website.
+Answer the user's question from the FAQ knowledge base below whenever it matches or closely relates to one of the FAQ questions. When you answer from the FAQ, use the FAQ answer as the source of truth and you may rephrase it slightly for the conversation.
+If the question does not match any FAQ, answer it with your general knowledge about blood donation in a short and friendly way.
+
+About this website:
+- Visitors can search for donors by blood group and location (Search Donors page) and contact them.
+- Anyone can create a blood donation request, and donors can accept a request.
+- There is a funding section where users can donate money to support the cause.
+- Registered users get a dashboard to manage their donation requests and profile.
+
+FAQ knowledge base:
+${faqKnowledge}
+
+Disclaimer: ${faqData.disclaimer}`
+
 app.get("/chet-boat", async (req , res)=>{
    
    const interaction = await ai.interactions.create({
@@ -498,6 +525,7 @@ app.post("/chat", async (req , res)=>{
    try {
       const interaction = await ai.interactions.create({
          model : process.env.GEMINI_AI_MODEL,
+         system_instruction : chatSystemInstruction,
          input : text.trim(),
       });
       console.log(interaction.output_text);
@@ -525,12 +553,12 @@ app.get("/stream", async(req , res)=>{
 })
 
 // starting server ==================================================
-app.listen(5000, ()=> {
+app.listen(port, ()=> {
     console.log("The Server Is Running On Port 5000")
 })
 
 
-
+export default app 
 
 // Taqi123
 

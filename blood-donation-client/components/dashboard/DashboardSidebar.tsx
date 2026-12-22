@@ -6,6 +6,7 @@ import {
   Droplet,
   Droplets,
   LayoutDashboard,
+  MessageCircle,
   PlusCircle,
   Users,
   type LucideIcon,
@@ -41,6 +42,7 @@ const menuItemsByRole = {
       name: "All Blood Donation Request",
       url: "/dashboard/admin/all-blood-donation-request",
     },
+    { id: "chat", name: "Chat Assistant", url: "/dashboard/chat" },
   ],
   donor: [
     { id: "dashboard", name: "Overview", url: "/dashboard/donor" },
@@ -54,6 +56,7 @@ const menuItemsByRole = {
       name: "Create Donation Request",
       url: "/dashboard/donor/create-donation-request",
     },
+    { id: "chat", name: "Chat Assistant", url: "/dashboard/chat" },
   ],
   volunteer: [
     { id: "dashboard", name: "Overview", url: "/dashboard/volunteer" },
@@ -62,6 +65,7 @@ const menuItemsByRole = {
       name: "All Blood Donation Request",
       url: "/dashboard/volunteer/all-blood-donation-request",
     },
+    { id: "chat", name: "Chat Assistant", url: "/dashboard/chat" },
   ],
 } satisfies Record<string, MenuItem[]>
 
@@ -71,6 +75,7 @@ const menuIcons: Record<string, LucideIcon> = {
   "all-Blood-Donation-Request": Droplets,
   "display-my-donation-requests": Droplet,
   "create-donation-request": PlusCircle,
+  chat: MessageCircle,
 }
 
 const getInitials = (name: string) =>

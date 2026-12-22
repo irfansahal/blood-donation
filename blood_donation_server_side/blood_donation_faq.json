@@ -1,0 +1,176 @@
+{
+  "title": "Blood Donation FAQ",
+  "description": "General educational answers about blood donor eligibility, preparation, the donation process, and aftercare.",
+  "language": "en",
+  "disclaimer": "This FAQ is for general educational purposes only. It is not a diagnosis or personal medical advice. Donation eligibility and procedures vary by country and blood service. Always follow the instructions of the blood donation center and consult a qualified healthcare professional for personal medical advice.",
+  "faqs": [
+    {
+      "id": "eligibility-01",
+      "category": "Donor Eligibility",
+      "question": "Who can donate blood?",
+      "answer": "People who meet the blood service's age, weight, health, and medical-history requirements may be able to donate. Requirements vary by country and donation center. A trained staff member will check your eligibility before donation."
+    },
+    {
+      "id": "eligibility-02",
+      "category": "Donor Eligibility",
+      "question": "Can everyone donate blood?",
+      "answer": "No. Some people may need to wait or may not be eligible because of their health, medicines, recent procedures, travel, pregnancy, or other factors. Answer the screening questions honestly and let the donation center make the final decision."
+    },
+    {
+      "id": "eligibility-03",
+      "category": "Donor Eligibility",
+      "question": "Can I donate blood if I have a cold or fever?",
+      "answer": "You should not donate while you are feeling unwell or have a fever. Contact the blood donation center and ask when it is safe to donate after you recover."
+    },
+    {
+      "id": "eligibility-04",
+      "category": "Donor Eligibility",
+      "question": "Can I donate blood while taking medication?",
+      "answer": "It depends on the medicine and the reason you take it. Do not stop prescribed medicine to donate. Tell the screening staff the names of your medicines and follow their advice."
+    },
+    {
+      "id": "eligibility-05",
+      "category": "Donor Eligibility",
+      "question": "Can I donate blood if I have a low hemoglobin level?",
+      "answer": "A blood service usually checks hemoglobin or follows an approved screening process before donation. If your level is below its requirement, you may be asked to wait and speak with a healthcare professional."
+    },
+    {
+      "id": "eligibility-06",
+      "category": "Donor Eligibility",
+      "question": "How often can I donate blood?",
+      "answer": "The minimum interval depends on the type of donation and the rules of the local blood service. Ask the donation center when you are eligible to donate again; do not rely on a general online estimate."
+    },
+    {
+      "id": "preparation-01",
+      "category": "Before Donation",
+      "question": "How should I prepare before donating blood?",
+      "answer": "Get a good night's sleep, eat a proper meal, drink water, and bring any identification or information requested by the donation center. Avoid donating on an empty stomach."
+    },
+    {
+      "id": "preparation-02",
+      "category": "Before Donation",
+      "question": "Should I eat before donating blood?",
+      "answer": "Yes. Have a balanced meal before your appointment. Avoid very fatty meals if your donation center advises against them, and follow any instructions the center gives you."
+    },
+    {
+      "id": "preparation-03",
+      "category": "Before Donation",
+      "question": "Should I drink water before donating blood?",
+      "answer": "Yes. Drink water before your appointment so you are well hydrated. Follow any specific instructions from the donation center."
+    },
+    {
+      "id": "preparation-04",
+      "category": "Before Donation",
+      "question": "What should I bring to a blood donation appointment?",
+      "answer": "Bring the identification and documents requested by the donation center. Be ready to provide accurate information about your health, medicines, travel, and previous donations."
+    },
+    {
+      "id": "preparation-05",
+      "category": "Before Donation",
+      "question": "Can I donate blood without sleeping well?",
+      "answer": "It is better to be well rested before donating. If you are very tired, dizzy, or unwell, contact the donation center and consider rescheduling."
+    },
+    {
+      "id": "process-01",
+      "category": "Donation Process",
+      "question": "What happens during a blood donation?",
+      "answer": "Staff first register you and ask health-screening questions. They check whether you are eligible, clean the donation area, collect blood using sterile, single-use equipment, and then ask you to rest and have refreshments."
+    },
+    {
+      "id": "process-02",
+      "category": "Donation Process",
+      "question": "Does donating blood hurt?",
+      "answer": "You may feel a brief pinch when the needle is inserted. Most people tolerate the process well, but experiences differ. Tell the staff if you feel pain, anxious, faint, or uncomfortable."
+    },
+    {
+      "id": "process-03",
+      "category": "Donation Process",
+      "question": "How long does blood donation take?",
+      "answer": "The time varies by donation type and donation center. Registration, screening, the donation itself, and recovery all take time, so allow extra time for your appointment."
+    },
+    {
+      "id": "process-04",
+      "category": "Donation Process",
+      "question": "Is the equipment used for blood donation safe?",
+      "answer": "Licensed blood services should use sterile, single-use needles and collection equipment for each donor. If you have concerns, ask the staff to explain their infection-prevention procedures."
+    },
+    {
+      "id": "process-05",
+      "category": "Donation Process",
+      "question": "Can I stop donating if I feel uncomfortable?",
+      "answer": "Yes. Tell the donation staff immediately if you feel unwell, anxious, dizzy, or uncomfortable. They can pause or stop the procedure and help you."
+    },
+    {
+      "id": "aftercare-01",
+      "category": "After Donation",
+      "question": "What should I do after donating blood?",
+      "answer": "Rest for the time advised by the staff, have the provided snack or drink, and drink extra fluids during the day. Keep the dressing on as instructed and follow the aftercare advice given by the donation center."
+    },
+    {
+      "id": "aftercare-02",
+      "category": "After Donation",
+      "question": "Can I exercise after donating blood?",
+      "answer": "Avoid strenuous exercise and heavy lifting for the period advised by the donation center, especially with the donation arm. Resume activity when you feel well and follow the staff's instructions."
+    },
+    {
+      "id": "aftercare-03",
+      "category": "After Donation",
+      "question": "Is it normal to feel dizzy after donating blood?",
+      "answer": "Some donors may feel light-headed or faint. Sit or lie down immediately, preferably with your legs raised, and tell donation staff if you are still at the center. If symptoms are severe, persistent, or worrying, seek medical help."
+    },
+    {
+      "id": "aftercare-04",
+      "category": "After Donation",
+      "question": "What if the needle site keeps bleeding?",
+      "answer": "Apply firm pressure to the site and raise your arm. If bleeding does not stop, or you are concerned, contact the donation center or seek medical care."
+    },
+    {
+      "id": "aftercare-05",
+      "category": "After Donation",
+      "question": "When can I remove the bandage?",
+      "answer": "Follow the time and care instructions provided by the donation center. If the site starts bleeding after you remove the bandage, apply firm pressure and ask for medical advice if it does not stop."
+    },
+    {
+      "id": "general-01",
+      "category": "General Blood Donation",
+      "question": "Why is donating blood important?",
+      "answer": "Donated blood can help patients who need transfusions because of surgery, serious injuries, childbirth complications, anemia, cancer treatment, and other medical conditions. Blood cannot be manufactured, so donations are important for maintaining the blood supply."
+    },
+    {
+      "id": "general-02",
+      "category": "General Blood Donation",
+      "question": "How much blood is collected during a donation?",
+      "answer": "The amount depends on the donation type and the rules of the blood service. The staff will explain the collection amount and check that you meet the requirements before proceeding."
+    },
+    {
+      "id": "general-03",
+      "category": "General Blood Donation",
+      "question": "What are the main blood groups?",
+      "answer": "The main ABO blood groups are A, B, AB, and O. Each can be Rh-positive (+) or Rh-negative (-), such as A+ or O-. Blood services test donated blood and match it appropriately before transfusion."
+    },
+    {
+      "id": "general-04",
+      "category": "General Blood Donation",
+      "question": "Can I choose who receives my blood?",
+      "answer": "This depends on the blood service and local rules. In many settings, donated blood enters the blood supply and is allocated to patients according to clinical need and compatibility. Ask the donation center about its policy."
+    },
+    {
+      "id": "safety-01",
+      "category": "Safety and Medical Advice",
+      "question": "Is blood donation safe?",
+      "answer": "For people who pass the screening, blood donation at a properly regulated center is generally considered safe. Temporary effects such as bruising, soreness, or light-headedness can occur. Tell staff about any symptoms."
+    },
+    {
+      "id": "safety-02",
+      "category": "Safety and Medical Advice",
+      "question": "Can this chatbot decide whether I am eligible to donate?",
+      "answer": "No. This chatbot provides general educational information only. It cannot review your full medical history or determine your eligibility. A qualified healthcare professional or the blood donation center must assess your individual situation."
+    },
+    {
+      "id": "safety-03",
+      "category": "Safety and Medical Advice",
+      "question": "What should I do if I have a medical concern before or after donating?",
+      "answer": "Contact the blood donation center or a qualified healthcare professional for advice. If you have severe symptoms, trouble breathing, chest pain, fainting that does not resolve, or another emergency, seek urgent medical care immediately."
+    }
+  ]
+}
