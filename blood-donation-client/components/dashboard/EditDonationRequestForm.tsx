@@ -78,7 +78,13 @@ const EditDonationRequestForm = ({ request }: EditDonationRequestFormProps) => {
       )
 
       if (!response.ok) {
-        throw new Error("Could not update the donation request.")
+        const detail = (await response.json().catch(() => null)) as {
+          message?: string
+        } | null
+
+        throw new Error(
+          detail?.message ?? "Could not update the donation request."
+        )
       }
 
       toast.add({

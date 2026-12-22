@@ -92,7 +92,10 @@ const RequestDetailsPage = async ({
       </div>
 
       <div className="mx-auto mt-3 w-full max-w-3xl">
-        <DonateApplicationButton requestId={requestId} />
+        <DonateApplicationButton
+          requestId={requestId}
+          requesterEmail={request.requesterEmail}
+        />
       </div>
     </>
   )

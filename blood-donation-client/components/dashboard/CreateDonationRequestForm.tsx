@@ -82,7 +82,14 @@ const CreateDonationRequestForm = () => {
       })
 
       if (!response.ok) {
-        throw new Error("Could not create the donation request.")
+        const detail = (await response.json().catch(() => null)) as {
+          message?: string
+        } | null
+
+        throw new Error(
+          detail?.message ??
+            `Could not create the donation request (server responded with ${response.status}).`
+        )
       }
 
       const result = await response.json()

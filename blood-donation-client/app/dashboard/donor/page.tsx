@@ -1,7 +1,9 @@
 import { headers } from "next/headers"
 import { redirect } from "next/navigation"
+import Link from "next/link"
 
 import RecentDonationRequests from "@/components/dashboard/RecentDonationRequests"
+import { Button } from "@/components/ui/button"
 import { auth } from "@/lib/auth"
 import type { DonationRequest } from "@/lib/donation-request"
 
@@ -52,7 +54,19 @@ async function DonorPage() {
       {loadError ? (
         <p className="mt-6 text-sm text-destructive">{loadError}</p>
       ) : (
-        <RecentDonationRequests requests={requests} />
+        <>
+          <RecentDonationRequests requests={requests} />
+
+          <div className="mt-6 flex justify-end">
+            <Button
+              render={<Link href="/dashboard/donor/my-donation-requests" />}
+              nativeButton={false}
+              className="h-10 bg-[#dc2626] px-6 text-sm font-semibold text-white hover:bg-[#b91c1c] focus-visible:ring-[#dc2626]/30"
+            >
+              View All My Requests
+            </Button>
+          </div>
+        </>
       )}
     </div>
   )

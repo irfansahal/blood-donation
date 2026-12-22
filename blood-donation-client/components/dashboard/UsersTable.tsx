@@ -1,8 +1,19 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
+import { useRouter } from "next/navigation"
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Label } from "@/components/ui/label"
+import {
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination"
 import {
   Select,
   SelectContent,
@@ -22,6 +33,8 @@ import { toast } from "@/components/ui/toast"
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000"
 
+const PAGE_SIZE = 5
+
 export type AdminUser = {
   _id: string
   name: string
@@ -34,6 +47,12 @@ export type AdminUser = {
 const ROLES = ["admin", "donor", "volunteer"]
 const STATUSES = ["active", "blocked"]
 
+const filterItems: Record<string, string> = {
+  all: "All",
+  active: "active",
+  blocked: "blocked",
+}
+
 const selectClasses = "h-8 w-28 justify-start text-xs capitalize"
 
 const getInitials = (name: string) =>
@@ -45,12 +64,92 @@ const getInitials = (name: string) =>
     .toUpperCase()
 
 type UsersTableProps = {
-  users: AdminUser[]
+  page: number
 }
 
-const UsersTable = ({ users: initialUsers }: UsersTableProps) => {
-  const [users, setUsers] = useState(initialUsers)
+const getPageItems = (current: number, total: number) => {
+  const items: (number | "ellipsis")[] = []
+
+  for (let pageNumber = 1; pageNumber <= total; pageNumber++) {
+    const isFirst = pageNumber === 1
+    const isLast = pageNumber === total
+    const isCurrent = Math.abs(pageNumber - current) <= 1
+
+    if (isFirst || isLast || isCurrent) {
+      items.push(pageNumber)
+    } else if (items[items.length - 1] !== "ellipsis") {
+      items.push("ellipsis")
+    }
+  }
+
+  return items
+}
+
+const UsersTable = ({ page }: UsersTableProps) => {
+  const router = useRouter()
+  const [users, setUsers] = useState<AdminUser[]>([])
+  const [totalUsers, setTotalUsers] = useState(0)
+  const [loadedSkip, setLoadedSkip] = useState<number | null>(null)
+  const [error, setError] = useState("")
   const [updatingId, setUpdatingId] = useState<string | null>(null)
+  const [statusFilter, setStatusFilter] = useState("all")
+
+  const skip = (page - 1) * PAGE_SIZE
+  const loading = loadedSkip !== skip
+  const totalPages = Math.max(Math.ceil(totalUsers / PAGE_SIZE), 1)
+  const pageItems = getPageItems(page, totalPages)
+
+  useEffect(() => {
+    let cancelled = false
+
+    fetch(
+      `${API_URL}/users?limit=${PAGE_SIZE}&skip=${skip}&status=${encodeURIComponent(
+        statusFilter
+      )}`
+    )
+      .then((response) => {
+        if (!response.ok) throw new Error("Request failed")
+        return response.json()
+      })
+      .then((data) => {
+        if (cancelled) return
+        setUsers(data.message)
+        setTotalUsers(data.totalUsers)
+        setError("")
+      })
+      .catch(() => {
+        if (cancelled) return
+        setUsers([])
+        setTotalUsers(0)
+        setError(
+          "Could not load users. Please make sure the server is running on port 5000."
+        )
+      })
+      .finally(() => {
+        if (!cancelled) setLoadedSkip(skip)
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [skip, statusFilter])
+
+  const goToPage = (targetPage: number) => {
+    if (targetPage < 1 || targetPage > totalPages || targetPage === page) return
+
+    router.push(`/dashboard/admin/all-users?page=${targetPage}`)
+  }
+
+  const handleFilterChange = (value: string | null) => {
+    if (!value) return
+
+    setStatusFilter(value)
+    setLoadedSkip(null)
+
+    if (page !== 1) {
+      router.push("/dashboard/admin/all-users?page=1")
+    }
+  }
 
   const updateHandler = async (
     userId: string,
@@ -112,7 +211,38 @@ const UsersTable = ({ users: initialUsers }: UsersTableProps) => {
       </div>
 
       <div className="p-4 sm:p-6">
-        {users.length === 0 ? (
+        <div className="mb-4 flex flex-wrap items-center gap-2">
+          <Label
+            htmlFor="user-status-filter"
+            className="text-sm font-semibold text-foreground"
+          >
+            Filter Users
+          </Label>
+          <Select
+            value={statusFilter}
+            items={filterItems}
+            onValueChange={handleFilterChange}
+          >
+            <SelectTrigger id="user-status-filter" size="sm" className="h-8 w-36">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {Object.entries(filterItems).map(([value, label]) => (
+                <SelectItem key={value} value={value}>
+                  {label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        {loading ? (
+          <p className="py-10 text-center text-sm text-muted-foreground">
+            Loading users...
+          </p>
+        ) : error ? (
+          <p className="py-10 text-center text-sm text-destructive">{error}</p>
+        ) : users.length === 0 ? (
           <p className="py-10 text-center text-sm text-muted-foreground">
             No users found.
           </p>
@@ -135,7 +265,7 @@ const UsersTable = ({ users: initialUsers }: UsersTableProps) => {
                 return (
                   <TableRow key={user._id} className="even:bg-muted/50">
                     <TableCell className="px-3 py-3 text-muted-foreground">
-                      {index + 1}
+                      {skip + index + 1}
                     </TableCell>
                     <TableCell className="px-3 py-3">
                       <span className="flex items-center gap-3">
@@ -214,6 +344,64 @@ const UsersTable = ({ users: initialUsers }: UsersTableProps) => {
             </TableBody>
           </Table>
         )}
+
+        {!loading && !error && totalPages > 1 ? (
+          <nav
+            aria-label="Users pagination"
+            className="mt-6 flex justify-center border-t border-border pt-4"
+          >
+            <Pagination>
+              <PaginationContent>
+                <PaginationItem>
+                  <PaginationPrevious
+                    href={`?page=${page - 1}`}
+                    aria-disabled={page === 1}
+                    className={page === 1 ? "pointer-events-none opacity-50" : ""}
+                    onClick={(event) => {
+                      event.preventDefault()
+                      goToPage(page - 1)
+                    }}
+                  />
+                </PaginationItem>
+
+                {pageItems.map((item, index) =>
+                  item === "ellipsis" ? (
+                    <PaginationItem key={`ellipsis-${index}`}>
+                      <PaginationEllipsis />
+                    </PaginationItem>
+                  ) : (
+                    <PaginationItem key={item}>
+                      <PaginationLink
+                        href={`?page=${item}`}
+                        isActive={item === page}
+                        onClick={(event) => {
+                          event.preventDefault()
+                          goToPage(item)
+                        }}
+                      >
+                        {item}
+                      </PaginationLink>
+                    </PaginationItem>
+                  )
+                )}
+
+                <PaginationItem>
+                  <PaginationNext
+                    href={`?page=${page + 1}`}
+                    aria-disabled={page === totalPages}
+                    className={
+                      page === totalPages ? "pointer-events-none opacity-50" : ""
+                    }
+                    onClick={(event) => {
+                      event.preventDefault()
+                      goToPage(page + 1)
+                    }}
+                  />
+                </PaginationItem>
+              </PaginationContent>
+            </Pagination>
+          </nav>
+        ) : null}
       </div>
     </div>
   )

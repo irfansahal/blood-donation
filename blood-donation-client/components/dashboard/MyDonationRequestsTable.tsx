@@ -5,6 +5,14 @@ import { useRouter } from "next/navigation"
 import { EyeIcon, PencilIcon, Trash2Icon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import { Label } from "@/components/ui/label"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import {
   Pagination,
   PaginationContent,
@@ -44,13 +52,13 @@ type DonationRequest = {
   requesterEmail?: string
 }
 
-const Status = [
-  { id : "All", name : "All"},
-  { id : "Pending" , name : "Pending" },
-  { id : "In Progress" , name : "In Progress"},
-  { id : "Done", name : "Done"},
-  { id : "Canceled", name : "Canceled" }
-]
+const filterItems: Record<string, string> = {
+  all: "All",
+  pending: "pending",
+  inprogress: "inprogress",
+  done: "done",
+  canceled: "canceled",
+}
 
 type MyDonationRequestsTableProps = {
   userEmail: string
@@ -85,6 +93,7 @@ const MyDonationRequestsTable = ({
   const [loadedSkip, setLoadedSkip] = useState<number | null>(null)
   const [error, setError] = useState("")
   const [deletingId, setDeletingId] = useState<string | null>(null)
+  const [statusFilter, setStatusFilter] = useState("all")
 
   const skip = (page - 1) * PAGE_SIZE
   const loading = loadedSkip !== skip
@@ -97,7 +106,9 @@ const MyDonationRequestsTable = ({
     fetch(
       `${API_URL}/my-donation-requiest/${encodeURIComponent(
         userEmail
-      )}?limit=${PAGE_SIZE}&skip=${skip}`
+      )}?limit=${PAGE_SIZE}&skip=${skip}&status=${encodeURIComponent(
+        statusFilter
+      )}`
     )
       .then((response) => {
         if (!response.ok) throw new Error("Request failed")
@@ -124,12 +135,23 @@ const MyDonationRequestsTable = ({
     return () => {
       cancelled = true
     }
-  }, [userEmail, skip])
+  }, [userEmail, skip, statusFilter])
 
   const goToPage = (targetPage: number) => {
     if (targetPage < 1 || targetPage > totalPages || targetPage === page) return
 
     router.push(`/dashboard/donor/my-donation-requests?page=${targetPage}`)
+  }
+
+  const handleFilterChange = (value: string | null) => {
+    if (!value) return
+
+    setStatusFilter(value)
+    setLoadedSkip(null)
+
+    if (page !== 1) {
+      router.push("/dashboard/donor/my-donation-requests?page=1")
+    }
   }
 
   const deleteHandler = async (requestId: string) => {
@@ -183,6 +205,31 @@ const MyDonationRequestsTable = ({
       </div>
 
       <div className="p-4 sm:p-6">
+        <div className="mb-4 flex flex-wrap items-center gap-2">
+          <Label
+            htmlFor="status-filter"
+            className="text-sm font-semibold text-foreground"
+          >
+            Filter Donation Requests
+          </Label>
+          <Select
+            value={statusFilter}
+            items={filterItems}
+            onValueChange={handleFilterChange}
+          >
+            <SelectTrigger id="status-filter" size="sm" className="h-8 w-44">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {Object.entries(filterItems).map(([value, label]) => (
+                <SelectItem key={value} value={value}>
+                  {label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
         {loading ? (
           <p className="py-10 text-center text-sm text-muted-foreground">
             Loading your donation requests...
@@ -240,16 +287,7 @@ const MyDonationRequestsTable = ({
                       {request.bloodGroup || "—"}
                     </TableCell>
                     <TableCell className="px-3 py-3 font-medium">
-                      <select>
-                        <option value={request.status}>{status}</option>
-                        {Status.map((item , index)=>{
-                           return (
-                              <option key={index} value={item.name}>
-                                 {item.name}
-                              </option>
-                           )
-                        })}
-                      </select>
+                      {status}
                     </TableCell>
                     <TableCell className="px-3 py-3">
                       <span className="flex flex-col">

@@ -12,7 +12,11 @@ const app = express();
 
 app.use(express.json())
 app.use(cors({
-  origin: 'https://blood-donation-server-plum.vercel.app', // Replace with your frontend URL
+   origin: [
+    "http://localhost:3000",
+    "http://localhost:5173",
+    "https://blood-donation-client-livid-nine.vercel.app"
+  ], // Replace with your frontend URL
   credentials: true
 }))
 
@@ -78,7 +82,7 @@ const validationToken = async ( req , res, next ) => {
     const user = await userCollections.findOne(userQuery);
 
     if(!user){
-      res.status(401).send({ message : "Unauthorized" })
+      return res.status(401).send({ message : "Unauthorized" })
     }
 
     req.user = user;
@@ -87,7 +91,7 @@ const validationToken = async ( req , res, next ) => {
 
 const verifyDonor = (req , res , next ) => {
    if(req.user.status === "blocked"){
-     res.status(403).send({ message : "Forbidden" })
+     return res.status(403).send({ message : "Forbidden" })
    }
 
    next()
@@ -96,8 +100,35 @@ const verifyDonor = (req , res , next ) => {
 //  users collection ==================================================
 
 app.get("/users", async (req , res)=>{
-     const users = await userCollections.find({}).toArray();
-     res.send({message : users})
+    try{
+        const query = {}
+
+        // optional status filter: all / active / blocked
+        const status = String(req.query.status ?? "").trim().toLowerCase()
+
+        if(status === "blocked"){
+            query.status = "blocked"
+        }else if(status === "active"){
+            // users created before the status field existed count as active
+            query.$or = [{ status : "active" }, { status : { $exists : false } }]
+        }
+
+        const limit = Math.max(parseInt(req.query.limit) || 5, 1)
+        const skip = Math.max(parseInt(req.query.skip) || 0, 0)
+
+        const totalUsers = await userCollections.countDocuments(query)
+
+        const users = await userCollections.find(query)
+            .sort({ _id : -1 })
+            .skip(skip)
+            .limit(limit)
+            .toArray()
+
+        res.send({ message : users, totalUsers })
+    }catch(error){
+        console.error("Failed to load users : " , error)
+        res.status(500).send({ message : "Failed to load users" })
+    }
 })
 
 app.patch("/update-user/:userId", async(req , res)=>{
@@ -184,10 +215,22 @@ app.get("/allDonationRequests", async (req , res)=>{
         query.upazila = req.query.upazila
      }
 
-     const result = await donationRequestCollections.find(query)
-     .toArray();
+     const totalRequest = await donationRequestCollections.countDocuments(query)
+
+     const limit = parseInt(req.query.limit)
+     const skip = Math.max(parseInt(req.query.skip) || 0, 0)
+
+     let cursor = donationRequestCollections.find(query)
+
+     // pagination is only applied when the caller asks for it,
+     // so existing callers that expect every request keep working
+     if(Number.isInteger(limit) && limit > 0){
+        cursor = cursor.sort({ _id : -1 }).skip(skip).limit(limit)
+     }
+
+     const result = await cursor.toArray()
      
-     res.status(200).send({message : "success" , result , totalRequest : result.length })
+     res.status(200).send({message : "success" , result , totalRequest })
 
     } catch (error) {
      console.error("Failed to fetch donation requests : ", error)
@@ -236,6 +279,22 @@ app.get("/my-donation-requiest/:userEmail", async (req , res )=>{
 
     try{
         const query = { requesterEmail : userEmail }
+
+        // optional status filter: all / pending / inprogress / done / canceled
+        const statusFilters = new Map([
+            ["pending", /^(pending|panding)$/i],
+            ["inprogress", /^in\s?progress$/i],
+            ["done", /^done$/i],
+            ["canceled", /^cancell?ed$/i],
+        ])
+
+        const statusFilter = statusFilters.get(
+            String(req.query.status ?? "").trim().toLowerCase()
+        )
+
+        if(statusFilter){
+            query.status = statusFilter
+        }
 
         const limit = Math.max(parseInt(req.query.limit) || 5, 1)
         const skip = Math.max(parseInt(req.query.skip) || 0, 0)
@@ -341,14 +400,47 @@ app.patch("/updateRequestDonation/:requestId", async (req , res)=>{
      }
 
      const { _id, ...updateDoc } = req.body;
+     const { donorEmail } = req.body;
 
      if(Object.keys(updateDoc).length === 0){
         return res.status(400).send({ message : "No fields to update" })
      }
 
+     const query = { _id : new ObjectId(requestId) }
+
+     // a status only update is how a request moves to done / canceled,
+     // so it stays allowed even when the request is not pending anymore
+     const isStatusOnlyUpdate = Object.keys(updateDoc).length === 1 && "status" in updateDoc
+
      try{
+        if(!isStatusOnlyUpdate){
+           const request = await donationRequestCollections.findOne(query)
+
+           if(!request){
+              return res.status(404).send({ message : "Donation request not found" })
+           }
+
+           // 1. only a pending request can be donated to or updated
+           const status = String(request.status ?? "").trim().toLowerCase()
+           const isPending = status === "pending" || status === "panding"
+
+           if(!isPending){
+              return res.status(400).send({ message : "Only pending donation requests can be donated or updated" })
+           }
+
+           // 2. the requester can not donate on their own request
+           if(donorEmail){
+              const requesterEmail = String(request.requesterEmail ?? "").trim().toLowerCase()
+              const applyingEmail = String(donorEmail).trim().toLowerCase()
+
+              if(requesterEmail && requesterEmail === applyingEmail){
+                 return res.status(400).send({ message : "You can not donate to your own donation request" })
+              }
+           }
+        }
+
         const updateResult = await donationRequestCollections.updateOne(
-           { _id : new ObjectId(requestId) },
+           query,
            { $set : updateDoc }
         );
 

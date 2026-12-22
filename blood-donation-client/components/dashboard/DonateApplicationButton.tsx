@@ -32,10 +32,12 @@ const labelClasses = "text-xs font-bold uppercase tracking-wider text-[#dc2626]"
 
 type DonateApplicationButtonProps = {
   requestId: string
+  requesterEmail?: string
 }
 
 const DonateApplicationButton = ({
   requestId,
+  requesterEmail,
 }: DonateApplicationButtonProps) => {
   const { data } = authClient.useSession()
   const user = data?.user
@@ -75,7 +77,13 @@ const DonateApplicationButton = ({
       )
 
       if (!response.ok) {
-        throw new Error("Could not submit your donation application.")
+        const detail = (await response.json().catch(() => null)) as {
+          message?: string
+        } | null
+
+        throw new Error(
+          detail?.message ?? "Could not submit your donation application."
+        )
       }
 
       toast.add({
@@ -100,6 +108,19 @@ const DonateApplicationButton = ({
     } finally {
       setIsSubmitting(false)
     }
+  }
+
+  const isRequester =
+    !!user &&
+    !!requesterEmail &&
+    user.email.trim().toLowerCase() === requesterEmail.trim().toLowerCase()
+
+  if (isRequester) {
+    return (
+      <p className="rounded-lg border border-[#efb0b0] bg-[#fdeaea] px-4 py-3 text-center text-sm font-medium text-[#b91c1c]">
+        This is your own donation request, so you can not apply to donate on it.
+      </p>
+    )
   }
 
   return (
