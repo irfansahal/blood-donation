@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, type ChangeEvent } from "react"
 import { EyeIcon, PencilIcon, Trash2Icon } from "lucide-react"
 import { cn } from "cn"
 
@@ -38,6 +38,7 @@ const RecentDonationRequests = ({
 }: RecentDonationRequestsProps) => {
   const [requests, setRequests] = useState(initialRequests)
   const [deletingId, setDeletingId] = useState<string | null>(null)
+  const [updatingId, setUpdatingId] = useState<string | null>(null)
 
   const deleteHandler = async (requestId: string) => {
     setDeletingId(requestId)
@@ -73,6 +74,65 @@ const RecentDonationRequests = ({
       })
     } finally {
       setDeletingId(null)
+    }
+  }
+ 
+  const changeHandler = async (
+    event: ChangeEvent<HTMLSelectElement>,
+    requestId: string
+  ) => {
+    const status = event.target.value
+
+    if (!status) return
+
+    setUpdatingId(requestId)
+
+    try {
+      const response = await fetch(
+        `${API_URL}/updateRequestDonation/${requestId}`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status }),
+        }
+      )
+
+      if (!response.ok) {
+        const detail = (await response.json().catch(() => null)) as {
+          message?: string
+        } | null
+
+        throw new Error(
+          `Could not update the status. Server responded with ${response.status}${
+            detail?.message ? `: ${detail.message}` : ""
+          }`
+        )
+      }
+
+      setRequests((current) =>
+        current.map((request) =>
+          request._id === requestId ? { ...request, status } : request
+        )
+      )
+
+      toast.add({
+        type: "success",
+        title: "Status updated",
+        description: `The donation request is now ${statusLabel(status)}.`,
+      })
+    } catch (error) {
+      console.error(error)
+
+      toast.add({
+        type: "error",
+        title: "Failed to update status",
+        description:
+          error instanceof Error
+            ? error.message
+            : "Something went wrong. Please try again.",
+      })
+    } finally {
+      setUpdatingId(null)
     }
   }
 
@@ -125,22 +185,47 @@ const RecentDonationRequests = ({
                 </div>
               ))}
 
-              <div>
-                <dt className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
-                  Donor Information
-                </dt>
-                <dd className="mt-1 text-sm font-medium text-foreground">
-                  {request.requesterName || "Not accepted yet"}
-                </dd>
-                {request.requesterEmail ? (
-                  <dd className="text-xs break-all text-muted-foreground">
-                    {request.requesterEmail}
-                  </dd>
-                ) : null}
-              </div>
+              {request.donorName || request.donorEmail ? (
+                <div>
+                  <dt className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
+                    Donor Information
+                  </dt>
+                  {request.donorName ? (
+                    <dd className="mt-1 text-sm font-medium text-foreground">
+                      {request.donorName}
+                    </dd>
+                  ) : null}
+                  {request.donorEmail ? (
+                    <dd
+                      className={cn(
+                        "text-xs break-all text-muted-foreground",
+                        request.donorName ? "" : "mt-1"
+                      )}
+                    >
+                      {request.donorEmail}
+                    </dd>
+                  ) : null}
+                </div>
+              ) : null}
             </dl>
-
-            {showActions ? (
+             <div className="pt-3">
+             {request.status === "inprogress" ? (
+              <select
+               aria-label="Change donation status"
+               className="text-amber-600 hover:bg-amber-50 hover:text-amber-700"
+               value=""
+               disabled={updatingId === request._id}
+               onChange={(event) => changeHandler(event, request._id)}
+              >
+               <option value="">
+                {updatingId === request._id ? "Updating..." : "Change status"}
+               </option>
+               <option value="done">Done</option>
+               <option value="canceled">Cancel</option>
+              </select>
+             ) : null}
+             </div>
+             {showActions ? (
               <div className="mt-5 flex items-center gap-1 border-t border-border pt-4">
                 <Link href={`/dashboard/editPage/${request._id}`}>
                   <Button

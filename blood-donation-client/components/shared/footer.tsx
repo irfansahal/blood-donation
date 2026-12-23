@@ -17,15 +17,15 @@ const aboutLinks: FooterLink[] = [
 
 const quickLinks: FooterLink[] = [
   { label: "Home", href: "/" },
-  { label: "Find Blood Donors" },
-  { label: "Donation Requests", href: "/donation-requests" },
+  { label: "Find Blood Donors", href: "/searchDoners" },
+  { label: "Donation Requests", href: "/all-donation-request" },
   { label: "Become a Donor", href: "/sign-up" },
   {
     label: "Create Donation Request",
     href: "/dashboard/donor/create-donation-request",
   },
   { label: "Login / Register", href: "/sign-in" },
-  { label: "FAQ" },
+  { label: "FAQ" , href: "/dashboard/chat" },
 ]
 
 const contactItems = [
@@ -34,7 +34,7 @@ const contactItems = [
     label: "support@lifedrop.com",
     href: "mailto:support@lifedrop.com",
   },
-  { icon: PhoneIcon, label: "+880 1XXX-XXXXXX" },
+  { icon: PhoneIcon, label: "+880 18000000" },
   { icon: MapPinIcon, label: "Dhaka, Bangladesh" },
 ]
 

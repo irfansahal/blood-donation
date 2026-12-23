@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import { EyeIcon, PencilIcon, Trash2Icon } from "lucide-react"
+import { CheckIcon, EyeIcon, PencilIcon, Trash2Icon, XIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
@@ -93,6 +93,7 @@ const MyDonationRequestsTable = ({
   const [loadedSkip, setLoadedSkip] = useState<number | null>(null)
   const [error, setError] = useState("")
   const [deletingId, setDeletingId] = useState<string | null>(null)
+  const [updatingId, setUpdatingId] = useState<string | null>(null)
   const [statusFilter, setStatusFilter] = useState("all")
 
   const skip = (page - 1) * PAGE_SIZE
@@ -196,6 +197,60 @@ const MyDonationRequestsTable = ({
     }
   }
 
+  const changeHandler = async (requestId: string, status: string) => {
+    if (!status) return
+
+    setUpdatingId(requestId)
+
+    try {
+      const response = await fetch(
+        `${API_URL}/updateRequestDonation/${requestId}`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status }),
+        }
+      )
+
+      if (!response.ok) {
+        const detail = (await response.json().catch(() => null)) as {
+          message?: string
+        } | null
+
+        throw new Error(
+          `Could not update the status. Server responded with ${response.status}${
+            detail?.message ? `: ${detail.message}` : ""
+          }`
+        )
+      }
+
+      setRequests((current) =>
+        current.map((request) =>
+          request._id === requestId ? { ...request, status } : request
+        )
+      )
+
+      toast.add({
+        type: "success",
+        title: "Status updated",
+        description: `The donation request is now ${statusLabel(status)}.`,
+      })
+    } catch (error) {
+      console.error(error)
+
+      toast.add({
+        type: "error",
+        title: "Failed to update status",
+        description:
+          error instanceof Error
+            ? error.message
+            : "Something went wrong. Please try again.",
+      })
+    } finally {
+      setUpdatingId(null)
+    }
+  }
+
   return (
     <div className="overflow-hidden rounded-lg border border-border bg-background shadow-sm">
       <div className="bg-[#dc2626] px-4 py-4 sm:px-6">
@@ -257,6 +312,7 @@ const MyDonationRequestsTable = ({
                   Donor Information
                 </TableHead>
                 <TableHead className="px-3 font-bold">Actions</TableHead>
+                <TableHead className="px-3 font-bold">Updating </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -288,6 +344,7 @@ const MyDonationRequestsTable = ({
                     </TableCell>
                     <TableCell className="px-3 py-3 font-medium">
                       {status}
+                      
                     </TableCell>
                     <TableCell className="px-3 py-3">
                       <span className="flex flex-col">
@@ -340,6 +397,40 @@ const MyDonationRequestsTable = ({
                         </Button>
                        </Link>
                       </div>
+                    </TableCell>
+                    <TableCell className="px-3 py-3">
+                      {request.status === "inprogress" ? (
+                        updatingId === request._id ? (
+                          <span className="mt-2 block text-xs font-medium text-muted-foreground">
+                            Updating...
+                          </span>
+                        ) : (
+                          <div className="mt-2 flex flex-wrap items-center gap-1">
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => changeHandler(request._id, "done")}
+                              className="text-emerald-600 hover:bg-emerald-50 hover:text-emerald-700"
+                            >
+                              <CheckIcon />
+                              Done
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() =>
+                                changeHandler(request._id, "canceled")
+                              }
+                              className="text-red-600 hover:bg-red-50 hover:text-red-700"
+                            >
+                              <XIcon />
+                              Cancel
+                            </Button>
+                          </div>
+                        )
+                      ) : null}
                     </TableCell>
                   </TableRow>
                 )
