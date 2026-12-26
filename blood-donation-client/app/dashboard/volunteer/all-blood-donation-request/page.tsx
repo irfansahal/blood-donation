@@ -10,7 +10,7 @@ async function AllBloodDonationRequest({
 
   return (
     <div className="mx-auto w-full max-w-7xl">
-      <AllDonationRequestsTable page={currentPage} />
+      <AllDonationRequestsTable page={currentPage} showActions={false} />
     </div>
   )
 }
