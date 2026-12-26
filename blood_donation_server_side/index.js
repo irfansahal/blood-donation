@@ -215,6 +215,22 @@ app.get("/allDonationRequests", async (req , res)=>{
         query.upazila = req.query.upazila
      }
 
+     // optional status filter: all / pending / inprogress / done / canceled
+     const statusFilters = new Map([
+        ["pending", /^(pending|panding)$/i],
+        ["inprogress", /^in\s?progress$/i],
+        ["done", /^done$/i],
+        ["canceled", /^cancell?ed$/i],
+     ])
+
+     const statusFilter = statusFilters.get(
+        String(req.query.status ?? "").trim().toLowerCase()
+     )
+
+     if(statusFilter){
+        query.status = statusFilter
+     }
+
      const totalRequest = await donationRequestCollections.countDocuments(query)
 
      const limit = parseInt(req.query.limit)
