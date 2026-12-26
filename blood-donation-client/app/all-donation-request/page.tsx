@@ -35,7 +35,7 @@ function AllDonationRequestPage() {
       </div>
 
       <div className="mt-6">
-        <DonationRequestsTable />
+        <DonationRequestsTable onlyPending />
       </div>
     </div>
   )

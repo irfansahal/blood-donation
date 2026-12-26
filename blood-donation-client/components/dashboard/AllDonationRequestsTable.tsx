@@ -12,6 +12,7 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination"
+import { Label } from "@/components/ui/label"
 import {
   Select,
   SelectContent,
@@ -29,10 +30,21 @@ import {
 } from "@/components/ui/table"
 import { toast } from "@/components/ui/toast"
 import { statusLabel, type DonationRequest } from "@/lib/donation-request"
+import Link from "next/link"
+import { Button } from "../ui/button"
+import { EyeIcon, PencilIcon, Trash2Icon } from "lucide-react"
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000"
 
 const PAGE_SIZE = 5
+
+const filterItems: Record<string, string> = {
+  all: "All",
+  pending: "pending",
+  inprogress: "inprogress",
+  done: "done",
+  canceled: "canceled",
+}
 
 const statusKey = (value?: string) => {
   const status = (value ?? "").trim().toLowerCase()
@@ -86,6 +98,7 @@ const AllDonationRequestsTable = ({
   const [loadedSkip, setLoadedSkip] = useState<number | null>(null)
   const [error, setError] = useState("")
   const [updatingId, setUpdatingId] = useState<string | null>(null)
+  const [statusFilter, setStatusFilter] = useState("pending")
 
   const skip = (page - 1) * PAGE_SIZE
   const loading = loadedSkip !== skip
@@ -95,7 +108,11 @@ const AllDonationRequestsTable = ({
   useEffect(() => {
     let cancelled = false
 
-    fetch(`${API_URL}/allDonationRequests?limit=${PAGE_SIZE}&skip=${skip}`)
+    fetch(
+      `${API_URL}/allDonationRequests?limit=${PAGE_SIZE}&skip=${skip}&status=${encodeURIComponent(
+        statusFilter
+      )}`
+    )
       .then((response) => {
         if (!response.ok) throw new Error("Request failed")
         return response.json()
@@ -121,12 +138,23 @@ const AllDonationRequestsTable = ({
     return () => {
       cancelled = true
     }
-  }, [skip])
+  }, [skip, statusFilter])
 
   const goToPage = (targetPage: number) => {
     if (targetPage < 1 || targetPage > totalPages || targetPage === page) return
 
     router.push(`${pathname}?page=${targetPage}`)
+  }
+
+  const handleFilterChange = (value: string | null) => {
+    if (!value) return
+
+    setStatusFilter(value)
+    setLoadedSkip(null)
+
+    if (page !== 1) {
+      router.push(`${pathname}?page=1`)
+    }
   }
 
   const statusHandler = async (requestId: string, status: string) => {
@@ -181,50 +209,50 @@ const AllDonationRequestsTable = ({
     }
   }
 
-  // const deleteHandler = async (requestId: string) => {
-  //   setDeletingId(requestId)
+  const deleteHandler = async (requestId: string) => {
+    // setDeletingId(requestId)
 
-  //   try {
-  //     const response = await fetch(`${API_URL}/deleteRequest/${requestId}`, {
-  //       method: "DELETE",
-  //     })
+    try {
+      const response = await fetch(`${API_URL}/deleteRequest/${requestId}`, {
+        method: "DELETE",
+      })
 
-  //     if (!response.ok) {
-  //       const detail = (await response.json().catch(() => null)) as {
-  //         message?: string
-  //       } | null
+      if (!response.ok) {
+        const detail = (await response.json().catch(() => null)) as {
+          message?: string
+        } | null
 
-  //       throw new Error(
-  //         `Could not delete the donation request. Server responded with ${response.status}${
-  //           detail?.message ? `: ${detail.message}` : ""
-  //         }`
-  //       )
-  //     }
+        throw new Error(
+          `Could not delete the donation request. Server responded with ${response.status}${
+            detail?.message ? `: ${detail.message}` : ""
+          }`
+        )
+      }
 
-  //     setRequests((current) =>
-  //       current.filter((request) => request._id !== requestId)
-  //     )
+      setRequests((current) =>
+        current.filter((request) => request._id !== requestId)
+      )
 
-  //     toast.add({
-  //       type: "success",
-  //       title: "Request deleted",
-  //       description: "The blood donation request has been deleted.",
-  //     })
-  //   } catch (error) {
-  //     console.error(error)
+      toast.add({
+        type: "success",
+        title: "Request deleted",
+        description: "The blood donation request has been deleted.",
+      })
+    } catch (error) {
+      console.error(error)
 
-  //     toast.add({
-  //       type: "error",
-  //       title: "Failed to delete request",
-  //       description:
-  //         error instanceof Error
-  //           ? error.message
-  //           : "Something went wrong. Please try again.",
-  //     })
-  //   } finally {
-  //     setDeletingId(null)
-  //   }
-  // }
+      toast.add({
+        type: "error",
+        title: "Failed to delete request",
+        description:
+          error instanceof Error
+            ? error.message
+            : "Something went wrong. Please try again.",
+      })
+    } finally {
+      // setDeletingId(null)
+    }
+  }
 
   return (
     <div className="overflow-hidden rounded-lg border border-border bg-background shadow-sm">
@@ -235,6 +263,31 @@ const AllDonationRequestsTable = ({
       </div>
 
       <div className="p-4 sm:p-6">
+        <div className="mb-4 flex flex-wrap items-center gap-2">
+          <Label
+            htmlFor="status-filter"
+            className="text-sm font-semibold text-foreground"
+          >
+            Filter Donation Requests
+          </Label>
+          <Select
+            value={statusFilter}
+            items={filterItems}
+            onValueChange={handleFilterChange}
+          >
+            <SelectTrigger id="status-filter" size="sm" className="h-8 w-44">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {Object.entries(filterItems).map(([value, label]) => (
+                <SelectItem key={value} value={value}>
+                  {label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
         {loading ? (
           <p className="py-10 text-center text-sm text-muted-foreground">
             Loading donation requests...
@@ -267,7 +320,7 @@ const AllDonationRequestsTable = ({
                 <TableHead className="px-3 font-bold">
                   Donor Information
                 </TableHead>
-                {/* <TableHead className="px-3 font-bold">Actions</TableHead> */}
+                <TableHead className="px-3 font-bold">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -342,7 +395,7 @@ const AllDonationRequestsTable = ({
                       ) : null}
                     </span>
                   </TableCell>
-                  {/* <TableCell className="px-3 py-3">
+                  <TableCell className="px-3 py-3">
                     <div className="flex items-center gap-1">
                       <Link href={`/dashboard/editPage/${request._id}`}>
                         <Button
@@ -362,7 +415,7 @@ const AllDonationRequestsTable = ({
                         size="icon-sm"
                         aria-label="Delete donation request"
                         title="Delete"
-                        disabled={deletingId === request._id}
+                        // disabled={deletingId === request._id}
                         onClick={() => deleteHandler(request._id)}
                         className="text-red-600 hover:bg-red-50 hover:text-red-700"
                       >
@@ -381,7 +434,7 @@ const AllDonationRequestsTable = ({
                         </Button>
                       </Link>
                     </div>
-                  </TableCell> */}
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>

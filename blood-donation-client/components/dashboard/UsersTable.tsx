@@ -142,13 +142,15 @@ const UsersTable = ({ page }: UsersTableProps) => {
 
   const handleFilterChange = (value: string | null) => {
     if (!value) return
-
+    console.log("value",statusFilter);
+     
     setStatusFilter(value)
     setLoadedSkip(null)
 
     if (page !== 1) {
       router.push("/dashboard/admin/all-users?page=1")
     }
+
   }
 
   const updateHandler = async (

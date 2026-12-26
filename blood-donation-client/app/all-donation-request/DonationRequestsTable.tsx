@@ -32,9 +32,19 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000"
 
 type DonationRequestsTableProps = {
   query?: string
+  onlyPending?: boolean
 }
 
-const DonationRequestsTable = ({ query = "" }: DonationRequestsTableProps) => {
+const isPendingRequest = (status?: string) => {
+  const value = (status ?? "").trim().toLowerCase()
+
+  return value === "pending" || value === "panding"
+}
+
+const DonationRequestsTable = ({
+  query = "",
+  onlyPending = false,
+}: DonationRequestsTableProps) => {
   const router = useRouter()
   const { data: session, isPending } = authClient.useSession()
 
@@ -46,6 +56,16 @@ const DonationRequestsTable = ({ query = "" }: DonationRequestsTableProps) => {
 
 
   const loading = loadedQuery !== query
+
+  const visibleRequests = onlyPending
+    ? requests.filter((request) => isPendingRequest(request.status))
+    : requests
+
+  const emptyMessage = onlyPending
+    ? "No pending donation requests found."
+    : query
+      ? "No donation requests match your search."
+      : "No donation requests found."
 
   useEffect(() => {
     let cancelled = false
@@ -161,11 +181,9 @@ const DonationRequestsTable = ({ query = "" }: DonationRequestsTableProps) => {
           </p>
         ) : error ? (
           <p className="py-10 text-center text-sm text-destructive">{error}</p>
-        ) : requests.length === 0 ? (
+        ) : visibleRequests.length === 0 ? (
           <p className="py-10 text-center text-sm text-muted-foreground">
-            {query
-              ? "No donation requests match your search."
-              : "No donation requests found."}
+            {emptyMessage}
           </p>
         ) : (
           <Table>
@@ -187,7 +205,7 @@ const DonationRequestsTable = ({ query = "" }: DonationRequestsTableProps) => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {requests.map((request, index) => {
+              {visibleRequests.map((request, index) => {
                 const status = statusLabel(request.status)
                 const location = [request.upazila, request.district]
                   .filter(Boolean)
@@ -277,7 +295,7 @@ const DonationRequestsTable = ({ query = "" }: DonationRequestsTableProps) => {
       </div>
 
     </div>
-    <div className="pt-4">
+    {/* <div className="pt-4">
       <Pagination>
   <PaginationContent>
     <PaginationItem>
@@ -290,14 +308,14 @@ const DonationRequestsTable = ({ query = "" }: DonationRequestsTableProps) => {
     </PaginationItem>
        )
      })}
-    {/* <PaginationItem>
+    <PaginationItem>
       <PaginationLink href="#" isActive>
         2
       </PaginationLink>
-    </PaginationItem> */}
-    {/* <PaginationItem>
+    </PaginationItem>
+    <PaginationItem>
       <PaginationLink href="#">3</PaginationLink>
-    </PaginationItem> */}
+    </PaginationItem>
     <PaginationItem>
       <PaginationEllipsis />
     </PaginationItem>
@@ -306,7 +324,7 @@ const DonationRequestsTable = ({ query = "" }: DonationRequestsTableProps) => {
     </PaginationItem>
   </PaginationContent>
 </Pagination>
-    </div>
+    </div> */}
     </div>
 
   )
